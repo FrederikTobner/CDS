@@ -1,0 +1,93 @@
+name: Tests
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths-ignore:
+      - '**/*.md'
+  push:
+    branches: ["main"]
+    paths-ignore:
+      - '**/*.md'
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Tests (${{matrix.name}})
+    runs-on: ${{matrix.os}}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # The presets are defined in CMakePresets.json. The sanitizer presets also find memory leaks, memory errors and
+        # undefined behavior (ctest runs every test on its own, so every test is checked on its own).
+        include:
+          - name: Linux GCC release
+            os: ubuntu-latest
+            preset: release
+          - name: Linux GCC sanitizers
+            os: ubuntu-latest
+            preset: asan-debug
+          - name: Linux Clang release
+            os: ubuntu-latest
+            preset: release
+            cc: clang
+            cxx: clang++
+          - name: macOS Clang release
+            os: macos-latest
+            preset: release
+          - name: Windows MSVC release
+            os: windows-latest
+            preset: release
+
+    env:
+      CC: ${{matrix.cc}}
+      CXX: ${{matrix.cxx}}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Configure CMake
+        run: cmake --preset ${{matrix.preset}}
+
+      - name: Build
+        run: cmake --build --preset ${{matrix.preset}}
+
+      - name: Run tests
+        run: ctest --preset ${{matrix.preset}}
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install gcovr
+        run: pip install gcovr
+
+      - name: Configure CMake
+        run: cmake --preset coverage
+
+      - name: Build
+        run: cmake --build --preset coverage
+
+      - name: Run tests
+        run: ctest --preset coverage
+
+      # The templates are instantiated several times, gcovr merges the instantiations: a line counts as covered if any
+      # instantiation executed it. Two defensive lines of the hash map can't be reached (an overflow of a table with
+      # more than 2^62 slots and a probe that doesn't find an empty slot, which the load factor rules out)
+      - name: Coverage report
+        run: >
+          gcovr --root . --filter 'include/cds/' --txt --print-summary --fail-under-line 95
+          --html-details build/coverage/coverage.html
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: build/coverage/coverage*.html

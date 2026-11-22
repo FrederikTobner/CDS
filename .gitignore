@@ -1,0 +1,13 @@
+# Build directories (the presets build into build/<preset>)
+[Bb]uild/
+cmake-build-*/
+
+# clangd and editors
+.cache/
+.vscode/
+.idea/
+
+# Coverage
+*.gcda
+*.gcno
+*.gcov
