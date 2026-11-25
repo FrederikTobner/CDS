@@ -1,0 +1,71 @@
+# Copyright (C) 2026 by Frederik Tobner
+#
+# This file is part of CDS.
+#
+# Permission to use, copy, modify, and distribute this software and its
+# documentation under the terms of the GNU General Public License is
+# hereby granted.
+# No representations are made about the suitability of this software for
+# any purpose.
+# It is provided "as is" without express or implied warranty.
+# See the <https://www.gnu.org/licenses/gpl-3.0.html/>GNU General Public
+# License for more details.
+
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux, GCC, release
+            os: ubuntu-latest
+            preset: release
+            cc: gcc
+            cxx: g++
+          - name: Linux, GCC, sanitizers
+            os: ubuntu-latest
+            preset: asan-debug
+            cc: gcc
+            cxx: g++
+          - name: Linux, Clang, release
+            os: ubuntu-latest
+            preset: release
+            cc: clang
+            cxx: clang++
+          - name: macOS, Clang, debug
+            os: macos-latest
+            preset: debug
+            cc: clang
+            cxx: clang++
+          - name: Windows, MSVC, release
+            os: windows-latest
+            preset: release
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # The typeof operator (needed by foreach) is part of C23 and needs a recent compiler: GCC 13, Clang 18, MSVC 19.39
+      - name: Show the compiler
+        if: matrix.cc
+        run: ${{ matrix.cc }} --version
+
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }}
+
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }}
+
+      - name: Test
+        run: ctest --preset ${{ matrix.preset }}
