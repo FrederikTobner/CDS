@@ -115,8 +115,8 @@ static inline void * cds_next_(cds_hdr const * header, void const * self, void *
 #ifdef CDS_TYPEOF
 /// Iterates over any container: `it` points to an element of a dynamic array, and to an entry of a hash map. Break
 /// works, the container must not be changed (apart from the elements) while it is iterated.
-#define foreach(it, container)                                                                       \
-    for (CDS_TYPEOF((container)->data + 0) it = cds_next_(&(container)->hdr, (container), NULL); it; \
+#define foreach(it, container)                                                                        \
+    for (CDS_TYPEOF((container)->data[0]) * it = cds_next_(&(container)->hdr, (container), NULL); it; \
          it = cds_next_(&(container)->hdr, (container), it))
 #endif
 
