@@ -197,9 +197,9 @@ TEST_F(CdsTest, MapReserveFailsWithoutAllocatingIfTheSizeOverflows) {
 TEST_F(CdsTest, MapCopiesTheKeysItIsGiven) {
     names_t map = {};
     char buffer[16];
-    std::strcpy(buffer, "first");
+    std::memcpy(buffer, "first", sizeof "first");
     ASSERT_EQ(names_insert(&map, buffer, 1), CDS_STATUS_INSERTED);
-    std::strcpy(buffer, "second");
+    std::memcpy(buffer, "second", sizeof "second");
     ASSERT_EQ(names_insert(&map, buffer, 2), CDS_STATUS_INSERTED);
     std::memset(buffer, 'x', sizeof buffer - 1); // the map must not depend on the buffer any more
     buffer[sizeof buffer - 1] = '\0';

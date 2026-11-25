@@ -28,7 +28,7 @@ TEST_F(CdsTest, MapBehavesLikeAStdMapUnderRandomOperations) {
     counter_t map = {};
     const uint32_t keySpace = 3000;
     for (int step = 0; step < 300000; step++) {
-        uint32_t key = random() % keySpace;
+        uint32_t key = static_cast<uint32_t>(random() % keySpace);
         switch (random() % 5) {
         case 0:
         case 1:
@@ -42,7 +42,7 @@ TEST_F(CdsTest, MapBehavesLikeAStdMapUnderRandomOperations) {
             }
         case 2:
             { // insert, which never overwrites
-                uint32_t newValue = random();
+                uint32_t newValue = static_cast<uint32_t>(random());
                 cds_status_t status = counter_insert(&map, key, newValue);
                 if (model.count(key)) {
                     ASSERT_EQ(status, CDS_STATUS_EXISTING);
