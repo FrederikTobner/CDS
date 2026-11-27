@@ -59,8 +59,8 @@ CDS_DYNAMIC_ARRAY_TYPE(string_array, char *)
 CDS_DYNAMIC_ARRAY_PROTOTYPES(string_array, char *)
 CDS_DYNAMIC_ARRAY_TYPE(big_array, big)
 CDS_DYNAMIC_ARRAY_PROTOTYPES(big_array, big)
-CDS_DYNAMIC_ARRAY_TYPE(nested_array, int_array_t)
-CDS_DYNAMIC_ARRAY_PROTOTYPES(nested_array, int_array_t)
+CDS_DYNAMIC_ARRAY_TYPE(nested_array, int_array)
+CDS_DYNAMIC_ARRAY_PROTOTYPES(nested_array, int_array)
 
 /* Hash maps */
 CDS_HASH_MAP_TYPE(counter, uint32_t, uint32_t)
@@ -73,16 +73,16 @@ CDS_HASH_MAP_TYPE(owned, char const *, int) /* takes the keys over */
 CDS_HASH_MAP_PROTOTYPES(owned, char const *, int)
 CDS_HASH_MAP_TYPE(nocase, char const *, int)
 CDS_HASH_MAP_PROTOTYPES(nocase, char const *, int)
-CDS_HASH_MAP_TYPE(refs, char const *, int_array_t)
-CDS_HASH_MAP_PROTOTYPES(refs, char const *, int_array_t)
-CDS_HASH_MAP_TYPE(outer, uint32_t, counter_t)
-CDS_HASH_MAP_PROTOTYPES(outer, uint32_t, counter_t)
+CDS_HASH_MAP_TYPE(refs, char const *, int_array)
+CDS_HASH_MAP_PROTOTYPES(refs, char const *, int_array)
+CDS_HASH_MAP_TYPE(outer, uint32_t, counter)
+CDS_HASH_MAP_PROTOTYPES(outer, uint32_t, counter)
 CDS_HASH_MAP_TYPE(point_set, point, cds_unit)
 CDS_HASH_MAP_PROTOTYPES(point_set, point, cds_unit)
-CDS_HASH_MAP_TYPE(graph, uint32_t, point_set_t)
-CDS_HASH_MAP_PROTOTYPES(graph, uint32_t, point_set_t)
-CDS_DYNAMIC_ARRAY_TYPE(graph_array, graph_t)
-CDS_DYNAMIC_ARRAY_PROTOTYPES(graph_array, graph_t)
+CDS_HASH_MAP_TYPE(graph, uint32_t, point_set)
+CDS_HASH_MAP_PROTOTYPES(graph, uint32_t, point_set)
+CDS_DYNAMIC_ARRAY_TYPE(graph_array, graph)
+CDS_DYNAMIC_ARRAY_PROTOTYPES(graph_array, graph)
 CDS_HASH_MAP_TYPE(tracked_map, uint32_t, tracked)
 CDS_HASH_MAP_PROTOTYPES(tracked_map, uint32_t, tracked)
 CDS_HASH_MAP_TYPE(flaky, uint32_t, int) /* the key clone fails on demand */
@@ -98,15 +98,15 @@ extern size_t cds_test_key_clone_count;
 extern int cds_test_clone_fail; /* the clone hook of the flaky map fails while this is set */
 
 /* Operations that need foreach, which can't be used from C++ */
-size_t int_array_sum(int_array_t const * array);
-size_t int_array_count_until(int_array_t const * array, int stop);
-size_t counter_sum_values(counter_t const * map);
-size_t counter_visit_each_key_once(counter_t const * map, uint32_t key_limit);
-size_t counter_count_until_value(counter_t const * map, uint32_t value);
-size_t counter_collect(counter_t const * map, uint32_t * keys, uint32_t * values, size_t capacity);
-size_t refs_total_entries(refs_t const * map);
-size_t outer_total_values(outer_t const * map);
-size_t graph_array_total_points(graph_array_t const * array);
+size_t int_array_sum(int_array const * array);
+size_t int_array_count_until(int_array const * array, int stop);
+size_t counter_sum_values(counter const * map);
+size_t counter_visit_each_key_once(counter const * map, uint32_t key_limit);
+size_t counter_count_until_value(counter const * map, uint32_t value);
+size_t counter_collect(counter const * map, uint32_t * keys, uint32_t * values, size_t capacity);
+size_t refs_total_entries(refs const * map);
+size_t outer_total_values(outer const * map);
+size_t graph_array_total_points(graph_array const * array);
 
 /* The static variant, defined in static_variant.c */
 size_t static_variant_run(void);

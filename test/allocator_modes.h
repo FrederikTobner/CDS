@@ -23,19 +23,19 @@
 
 #include "cds/cds.h"
 
-#define ALLOCATOR_SET_TYPES(PFX)                               \
-    CDS_DYNAMIC_ARRAY_TYPE(PFX##_ints, int)                    \
-    CDS_DYNAMIC_ARRAY_PROTOTYPES(PFX##_ints, int)              \
-    CDS_HASH_MAP_TYPE(PFX##_words, char const *, int)          \
-    CDS_HASH_MAP_PROTOTYPES(PFX##_words, char const *, int)    \
-    CDS_HASH_MAP_TYPE(PFX##_lists, char const *, PFX##_ints_t) \
-    CDS_HASH_MAP_PROTOTYPES(PFX##_lists, char const *, PFX##_ints_t)
+#define ALLOCATOR_SET_TYPES(PFX)                             \
+    CDS_DYNAMIC_ARRAY_TYPE(PFX##_ints, int)                  \
+    CDS_DYNAMIC_ARRAY_PROTOTYPES(PFX##_ints, int)            \
+    CDS_HASH_MAP_TYPE(PFX##_words, char const *, int)        \
+    CDS_HASH_MAP_PROTOTYPES(PFX##_words, char const *, int)  \
+    CDS_HASH_MAP_TYPE(PFX##_lists, char const *, PFX##_ints) \
+    CDS_HASH_MAP_PROTOTYPES(PFX##_lists, char const *, PFX##_ints)
 
 #define ALLOCATOR_SET_FUNCTIONS(PFX)                                                                                  \
     CDS_DYNAMIC_ARRAY_FUNCTIONS(PFX##_ints, int, CDS_NO_DROP)                                                         \
     CDS_HASH_MAP_FUNCTIONS(PFX##_words, char const *, int, cds_cstr_hash, cds_cstr_eq, cds_cstr_clone, cds_cstr_drop, \
                            CDS_NO_DROP)                                                                               \
-    CDS_HASH_MAP_FUNCTIONS(PFX##_lists, char const *, PFX##_ints_t, cds_cstr_hash, cds_cstr_eq, cds_cstr_clone,       \
+    CDS_HASH_MAP_FUNCTIONS(PFX##_lists, char const *, PFX##_ints, cds_cstr_hash, cds_cstr_eq, cds_cstr_clone,         \
                            cds_cstr_drop, PFX##_ints_drop)
 
 #ifdef __cplusplus

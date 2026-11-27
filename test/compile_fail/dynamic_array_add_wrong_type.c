@@ -21,7 +21,7 @@ typedef struct {
 
 CDS_DYNAMIC_ARRAY_STATIC(numbers, int, CDS_NO_DROP)
 
-int add_a_point(numbers_t * numbers) {
+int add_a_point(numbers * numbers) {
     point p = {1};
     return numbers_add(numbers, p);
 }

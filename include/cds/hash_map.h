@@ -42,8 +42,9 @@
  * - `void KEY_DROP(K * key)`: releases the key of a removed entry. CDS_NO_DROP does nothing
  * - `void VAL_DROP(V * value)`: releases the value of a removed entry. For a nested container its drop function
  *
- * The generated types are NAME_entry_t {key, value} and NAME_t {data, size, capacity, ...}. A zero initialised map
- * (`NAME_t map = {0};`) is a valid empty map and needs no init call, new values start zero initialised (so a zero
+ * The generated types are NAME_entry {key, value} and NAME {data, size, capacity, ...}, the name that is passed in
+ * is used as it is (no suffix is added), it is also the prefix of the functions. A zero initialised map
+ * (`NAME map = {0};`) is a valid empty map and needs no init call, new values start zero initialised (so a zero
  * initialised container is a valid empty value). All functions that can run out of memory report that and leave the map
  * unchanged.
  */
@@ -53,33 +54,33 @@
 
 #include "cds/common.h"
 
-/// Defines NAME_entry_t and NAME_t
+/// Defines the types NAME_entry and NAME
 #define CDS_HASH_MAP_TYPE(NAME, K, V) \
     typedef struct NAME##_entry {     \
         K key;                        \
         V value;                      \
-    } NAME##_entry_t;                 \
+    } NAME##_entry;                   \
     typedef struct NAME {             \
         cds_hdr hdr;                  \
-        NAME##_entry_t * data;        \
+        NAME##_entry * data;          \
         unsigned char * state;        \
         size_t size;                  \
         size_t used;                  \
         size_t capacity;              \
-    } NAME##_t;
+    } NAME;
 
 /// Declares the functions of the map
-#define CDS_HASH_MAP_PROTOTYPES(NAME, K, V)                     \
-    V * NAME##_find(NAME##_t const * map, K key);               \
-    V * NAME##_get_or_insert(NAME##_t * map, K key);            \
-    cds_status_t NAME##_insert(NAME##_t * map, K key, V value); \
-    bool NAME##_remove(NAME##_t * map, K key);                  \
-    bool NAME##_reserve(NAME##_t * map, size_t entries);        \
-    void NAME##_clear(NAME##_t * map);                          \
-    void NAME##_drop(NAME##_t * map);
+#define CDS_HASH_MAP_PROTOTYPES(NAME, K, V)                 \
+    V * NAME##_find(NAME const * map, K key);               \
+    V * NAME##_get_or_insert(NAME * map, K key);            \
+    cds_status_t NAME##_insert(NAME * map, K key, V value); \
+    bool NAME##_remove(NAME * map, K key);                  \
+    bool NAME##_reserve(NAME * map, size_t entries);        \
+    void NAME##_clear(NAME * map);                          \
+    void NAME##_drop(NAME * map);
 
 #define CDS_HASH_MAP_DEFINE_(LINKAGE, NAME, K, V, HASH, EQ, KEY_CLONE, KEY_DROP, VAL_DROP)                         \
-    static void NAME##_drop_entries_(NAME##_t * map) {                                                             \
+    static void NAME##_drop_entries_(NAME * map) {                                                                 \
         for (size_t i = 0; i < map->capacity; i++) {                                                               \
             if (map->state[i] == CDS_SLOT_FULL) {                                                                  \
                 KEY_DROP(&map->data[i].key);                                                                       \
@@ -87,14 +88,14 @@
             }                                                                                                      \
         }                                                                                                          \
     }                                                                                                              \
-    LINKAGE void NAME##_clear(NAME##_t * map) {                                                                    \
+    LINKAGE void NAME##_clear(NAME * map) {                                                                        \
         NAME##_drop_entries_(map);                                                                                 \
         if (map->capacity) {                                                                                       \
             memset(map->state, CDS_SLOT_EMPTY, map->capacity);                                                     \
         }                                                                                                          \
         map->size = map->used = 0;                                                                                 \
     }                                                                                                              \
-    LINKAGE void NAME##_drop(NAME##_t * map) {                                                                     \
+    LINKAGE void NAME##_drop(NAME * map) {                                                                         \
         NAME##_drop_entries_(map);                                                                                 \
         if (map->state) {                                                                                          \
             CDS_FREE(map->state);                                                                                  \
@@ -107,17 +108,17 @@
         map->size = map->used = map->capacity = 0;                                                                 \
     }                                                                                                              \
     static void NAME##_drop_erased_(void * map) {                                                                  \
-        NAME##_drop((NAME##_t *)map);                                                                              \
+        NAME##_drop((NAME *)map);                                                                                  \
     }                                                                                                              \
     static void * NAME##_next_(void const * self, void * current) {                                                \
-        NAME##_t const * map = (NAME##_t const *)self;                                                             \
-        size_t i = current ? (size_t)((NAME##_entry_t *)current - map->data) + 1 : 0;                              \
+        NAME const * map = (NAME const *)self;                                                                     \
+        size_t i = current ? (size_t)((NAME##_entry *)current - map->data) + 1 : 0;                                \
         while (i < map->capacity && map->state[i] != CDS_SLOT_FULL) {                                              \
             i++;                                                                                                   \
         }                                                                                                          \
         return i < map->capacity ? (void *)&map->data[i] : NULL;                                                   \
     }                                                                                                              \
-    static size_t NAME##_slot_(NAME##_t const * map, K const * key) {                                              \
+    static size_t NAME##_slot_(NAME const * map, K const * key) {                                                  \
         if (!map->capacity) {                                                                                      \
             return CDS_NOT_FOUND;                                                                                  \
         }                                                                                                          \
@@ -133,9 +134,9 @@
         return CDS_NOT_FOUND;                                                                                      \
     }                                                                                                              \
     /* Moves the entries into a table of the given capacity (a power of two), which also removes the tombstones */ \
-    static bool NAME##_rehash_(NAME##_t * map, size_t capacity) {                                                  \
+    static bool NAME##_rehash_(NAME * map, size_t capacity) {                                                      \
         unsigned char * state = (unsigned char *)cds_calloc_(capacity, 1);                                         \
-        NAME##_entry_t * data = (NAME##_entry_t *)cds_alloc_array_(capacity, sizeof(NAME##_entry_t));              \
+        NAME##_entry * data = (NAME##_entry *)cds_alloc_array_(capacity, sizeof(NAME##_entry));                    \
         if (!state || !data) {                                                                                     \
             if (state) {                                                                                           \
                 CDS_FREE(state);                                                                                   \
@@ -170,7 +171,7 @@
         map->hdr.next = NAME##_next_;                                                                              \
         return true;                                                                                               \
     }                                                                                                              \
-    LINKAGE bool NAME##_reserve(NAME##_t * map, size_t entries) {                                                  \
+    LINKAGE bool NAME##_reserve(NAME * map, size_t entries) {                                                      \
         if (entries == 0) {                                                                                        \
             return true;                                                                                           \
         }                                                                                                          \
@@ -184,11 +185,11 @@
         }                                                                                                          \
         return capacity <= map->capacity || NAME##_rehash_(map, capacity);                                         \
     }                                                                                                              \
-    LINKAGE V * NAME##_find(NAME##_t const * map, K key) {                                                         \
+    LINKAGE V * NAME##_find(NAME const * map, K key) {                                                             \
         size_t slot = NAME##_slot_(map, &key);                                                                     \
         return slot == CDS_NOT_FOUND ? NULL : &map->data[slot].value;                                              \
     }                                                                                                              \
-    LINKAGE V * NAME##_get_or_insert(NAME##_t * map, K key) {                                                      \
+    LINKAGE V * NAME##_get_or_insert(NAME * map, K key) {                                                          \
         size_t slot = NAME##_slot_(map, &key);                                                                     \
         if (slot != CDS_NOT_FOUND) {                                                                               \
             return &map->data[slot].value;                                                                         \
@@ -206,8 +207,8 @@
         while (map->state[slot] == CDS_SLOT_FULL) {                                                                \
             slot = (slot + 1) & mask;                                                                              \
         }                                                                                                          \
-        NAME##_entry_t * entry = &map->data[slot];                                                                 \
-        memset(entry, 0, sizeof(NAME##_entry_t));                                                                  \
+        NAME##_entry * entry = &map->data[slot];                                                                   \
+        memset(entry, 0, sizeof(NAME##_entry));                                                                    \
         if (!KEY_CLONE(&key, &entry->key)) {                                                                       \
             return NULL;                                                                                           \
         }                                                                                                          \
@@ -218,7 +219,7 @@
         map->size++;                                                                                               \
         return &entry->value;                                                                                      \
     }                                                                                                              \
-    LINKAGE cds_status_t NAME##_insert(NAME##_t * map, K key, V value) {                                           \
+    LINKAGE cds_status_t NAME##_insert(NAME * map, K key, V value) {                                               \
         if (NAME##_slot_(map, &key) != CDS_NOT_FOUND) {                                                            \
             return CDS_STATUS_EXISTING; /* key and value stay with the caller */                                   \
         }                                                                                                          \
@@ -229,7 +230,7 @@
         *slot = value;                                                                                             \
         return CDS_STATUS_INSERTED;                                                                                \
     }                                                                                                              \
-    LINKAGE bool NAME##_remove(NAME##_t * map, K key) {                                                            \
+    LINKAGE bool NAME##_remove(NAME * map, K key) {                                                                \
         size_t slot = NAME##_slot_(map, &key);                                                                     \
         if (slot == CDS_NOT_FOUND) {                                                                               \
             return false;                                                                                          \

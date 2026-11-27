@@ -5,7 +5,7 @@ macros, so they are type safe and have no overhead from `void *` or function poi
 hashed, compared, copied or freed unless you name the function that does it.
 
 * Header only, GPL-3.0
-* Type safe: `int_array_add(&array, "text")` does not compile
+* Type safe: `int_array_t_add(&array, "text")` does not compile
 * No hidden behavior: every hook is a required macro parameter, a forgotten one is a compile error and not a runtime error
 * A zero initialised container (`= {0}`) is a valid empty container, there are no init functions
 * One `foreach` and one `cds_drop` that work on every container
@@ -30,8 +30,8 @@ functions are generated in exactly one `.c` file.
 /* address_table.h */
 #include <cds/cds.h>
 
-CDS_HASH_MAP_TYPE(address_table, char const *, uint16_t)
-CDS_HASH_MAP_PROTOTYPES(address_table, char const *, uint16_t)
+CDS_HASH_MAP_TYPE(address_table_t, char const *, uint16_t)
+CDS_HASH_MAP_PROTOTYPES(address_table_t, char const *, uint16_t)
 ```
 
 ```c
@@ -39,14 +39,14 @@ CDS_HASH_MAP_PROTOTYPES(address_table, char const *, uint16_t)
 #include "address_table.h"
 
 //                     name           key           value     hash          equal       key clone      key drop       value drop
-CDS_HASH_MAP_FUNCTIONS(address_table, char const *, uint16_t, cds_cstr_hash, cds_cstr_eq, cds_cstr_clone, cds_cstr_drop, CDS_NO_DROP)
+CDS_HASH_MAP_FUNCTIONS(address_table_t, char const *, uint16_t, cds_cstr_hash, cds_cstr_eq, cds_cstr_clone, cds_cstr_drop, CDS_NO_DROP)
 ```
 
 ```c
 address_table_t labels = {0};
 
-address_table_insert(&labels, "start", 0x200);          /* the map keeps its own copy of the key */
-uint16_t * address = address_table_find(&labels, "start");
+address_table_t_insert(&labels, "start", 0x200);          /* the map keeps its own copy of the key */
+uint16_t * address = address_table_t_find(&labels, "start");
 
 foreach (entry, &labels) {
     printf("%s: %#x\n", entry->key, entry->value);
@@ -55,15 +55,19 @@ foreach (entry, &labels) {
 cds_drop(&labels);
 ```
 
+The name that is passed in is used as it is: it is the name of the type and the prefix of the functions, nothing is
+added to it (`address_table_t` gives `address_table_t_find`, a name without the suffix gives `address_table_find`). The
+type of an entry is `NAME_entry`.
+
 The dynamic array works the same way:
 
 ```c
-CDS_DYNAMIC_ARRAY_TYPE(int_array, int)
-CDS_DYNAMIC_ARRAY_PROTOTYPES(int_array, int)
-CDS_DYNAMIC_ARRAY_FUNCTIONS(int_array, int, CDS_NO_DROP)   /* in one .c file */
+CDS_DYNAMIC_ARRAY_TYPE(int_array_t, int)
+CDS_DYNAMIC_ARRAY_PROTOTYPES(int_array_t, int)
+CDS_DYNAMIC_ARRAY_FUNCTIONS(int_array_t, int, CDS_NO_DROP)   /* in one .c file */
 
 int_array_t numbers = {0};
-if (!int_array_add(&numbers, 42)) { /* out of memory */ }
+if (!int_array_t_add(&numbers, 42)) { /* out of memory */ }
 foreach (number, &numbers) {
     printf("%d\n", *number);
 }
@@ -82,12 +86,12 @@ The drop hook of the inner container is the drop hook of the outer one, nothing 
 zero initialised, which is a valid empty container:
 
 ```c
-CDS_DYNAMIC_ARRAY_STATIC(ints, int, CDS_NO_DROP)
-CDS_HASH_MAP_STATIC(groups, char const *, ints_t, cds_cstr_hash, cds_cstr_eq, cds_cstr_clone, cds_cstr_drop, ints_drop)
+CDS_DYNAMIC_ARRAY_STATIC(ints_t, int, CDS_NO_DROP)
+CDS_HASH_MAP_STATIC(groups_t, char const *, ints_t, cds_cstr_hash, cds_cstr_eq, cds_cstr_clone, cds_cstr_drop, ints_t_drop)
 
 groups_t groups = {0};
-ints_t * list = groups_get_or_insert(&groups, "evens");
-if (list) ints_add(list, 2);
+ints_t * list = groups_t_get_or_insert(&groups, "evens");
+if (list) ints_t_add(list, 2);
 cds_drop(&groups);                      /* drops the keys and every list */
 ```
 
@@ -117,7 +121,7 @@ Ready-made hooks are in `cds/hooks.h`, and they are used by naming them:
 
 ## API
 
-### Dynamic array `NAME_t { data, size, capacity }`
+### Dynamic array `NAME { data, size, capacity }`
 
 | Function                              | Description                                                         |
 |---------------------------------------|---------------------------------------------------------------------|
@@ -131,7 +135,7 @@ Ready-made hooks are in `cds/hooks.h`, and they are used by naming them:
 | `void NAME_clear(a)`                  | drops the elements, keeps the memory                                |
 | `void NAME_drop(a)`                   | drops the elements and frees the memory                             |
 
-### Hash map `NAME_t { data, size, capacity, ... }`, entries `NAME_entry_t { key, value }`
+### Hash map `NAME { data, size, capacity, ... }`, entries `NAME_entry { key, value }`
 
 | Function                                   | Description                                                               |
 |--------------------------------------------|---------------------------------------------------------------------------|

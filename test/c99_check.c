@@ -17,14 +17,14 @@
 #include "cds/cds.h"
 
 CDS_DYNAMIC_ARRAY_STATIC(numbers, int, CDS_NO_DROP)
-CDS_HASH_MAP_STATIC(lookup, char const *, numbers_t, cds_cstr_hash, cds_cstr_eq, cds_cstr_clone, cds_cstr_drop,
+CDS_HASH_MAP_STATIC(lookup, char const *, numbers, cds_cstr_hash, cds_cstr_eq, cds_cstr_clone, cds_cstr_drop,
                     numbers_drop)
 
 int cds_c99_check(void);
 
 int cds_c99_check(void) {
-    lookup_t map = {0};
-    numbers_t * list = lookup_get_or_insert(&map, "key");
+    lookup map = {0};
+    numbers * list = lookup_get_or_insert(&map, "key");
     int result = list && numbers_add(list, 42) ? list->data[0] : -1;
     cds_drop(&map);
     return result;

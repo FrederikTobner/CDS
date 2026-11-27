@@ -29,7 +29,7 @@ bool IsPowerOfTwo(size_t value) {
 } // namespace
 
 TEST_F(CdsTest, MapZeroInitialisedIsEmpty) {
-    counter_t map = {};
+    counter map = {};
     EXPECT_EQ(map.size, 0u);
     EXPECT_EQ(map.capacity, 0u);
     EXPECT_EQ(counter_find(&map, 1), nullptr);
@@ -43,7 +43,7 @@ TEST_F(CdsTest, MapZeroInitialisedIsEmpty) {
 }
 
 TEST_F(CdsTest, MapInsertFindAndExisting) {
-    counter_t map = {};
+    counter map = {};
     EXPECT_EQ(counter_insert(&map, 7, 70), CDS_STATUS_INSERTED);
     EXPECT_EQ(counter_insert(&map, 8, 80), CDS_STATUS_INSERTED);
     EXPECT_EQ(counter_insert(&map, 7, 99), CDS_STATUS_EXISTING);
@@ -56,7 +56,7 @@ TEST_F(CdsTest, MapInsertFindAndExisting) {
 }
 
 TEST_F(CdsTest, MapGetOrInsertStartsWithAZeroValue) {
-    counter_t map = {};
+    counter map = {};
     for (int round = 0; round < 3; round++) {
         uint32_t * count = counter_get_or_insert(&map, 5);
         ASSERT_NE(count, nullptr);
@@ -68,7 +68,7 @@ TEST_F(CdsTest, MapGetOrInsertStartsWithAZeroValue) {
 }
 
 TEST_F(CdsTest, MapKeepsAllEntriesWhileItGrows) {
-    counter_t map = {};
+    counter map = {};
     const uint32_t count = 20000;
     for (uint32_t key = 0; key < count; key++) {
         ASSERT_EQ(counter_insert(&map, key, key * 2), CDS_STATUS_INSERTED);
@@ -86,7 +86,7 @@ TEST_F(CdsTest, MapKeepsAllEntriesWhileItGrows) {
 }
 
 TEST_F(CdsTest, MapRemoveAndReinsert) {
-    counter_t map = {};
+    counter map = {};
     for (uint32_t key = 0; key < 1000; key++) {
         ASSERT_EQ(counter_insert(&map, key, key), CDS_STATUS_INSERTED);
     }
@@ -110,7 +110,7 @@ TEST_F(CdsTest, MapRemoveAndReinsert) {
 
 TEST_F(CdsTest, MapTombstonesAreCleanedUpInsteadOfGrowingTheMapForever) {
     // Insert and remove again and again: the live entries never exceed 20, so the capacity has to stay small
-    counter_t map = {};
+    counter map = {};
     for (uint32_t round = 0; round < 50000; round++) {
         ASSERT_EQ(counter_insert(&map, round, round), CDS_STATUS_INSERTED);
         if (round >= 20) {
@@ -126,7 +126,7 @@ TEST_F(CdsTest, MapTombstonesAreCleanedUpInsteadOfGrowingTheMapForever) {
 }
 
 TEST_F(CdsTest, MapWorksIfEveryKeyHasTheSameHash) {
-    collide_t map = {};
+    collide map = {};
     for (uint32_t key = 0; key < 500; key++) {
         ASSERT_EQ(collide_insert(&map, key, key), CDS_STATUS_INSERTED);
     }
@@ -144,7 +144,7 @@ TEST_F(CdsTest, MapWorksIfEveryKeyHasTheSameHash) {
 }
 
 TEST_F(CdsTest, MapClearKeepsTheStorageAndTheMapCanBeUsedAgain) {
-    counter_t map = {};
+    counter map = {};
     for (uint32_t key = 0; key < 100; key++) {
         ASSERT_EQ(counter_insert(&map, key, key), CDS_STATUS_INSERTED);
     }
@@ -161,7 +161,7 @@ TEST_F(CdsTest, MapClearKeepsTheStorageAndTheMapCanBeUsedAgain) {
 }
 
 TEST_F(CdsTest, MapReserveAvoidsRehashing) {
-    counter_t map = {};
+    counter map = {};
     ASSERT_TRUE(counter_reserve(&map, 1000));
     size_t capacity = map.capacity;
     EXPECT_TRUE(IsPowerOfTwo(capacity));
@@ -176,7 +176,7 @@ TEST_F(CdsTest, MapReserveAvoidsRehashing) {
 }
 
 TEST_F(CdsTest, MapReserveFailureKeepsTheMap) {
-    counter_t map = {};
+    counter map = {};
     ASSERT_EQ(counter_insert(&map, 1, 10), CDS_STATUS_INSERTED);
     cds_test_alloc_fail_after(0);
     EXPECT_FALSE(counter_reserve(&map, 100000));
@@ -187,7 +187,7 @@ TEST_F(CdsTest, MapReserveFailureKeepsTheMap) {
 }
 
 TEST_F(CdsTest, MapReserveFailsWithoutAllocatingIfTheSizeOverflows) {
-    counter_t map = {};
+    counter map = {};
     EXPECT_FALSE(counter_reserve(&map, SIZE_MAX));
     EXPECT_FALSE(counter_reserve(&map, SIZE_MAX / 2));
     EXPECT_EQ(cds_test_alloc_calls(), 0u);
@@ -195,7 +195,7 @@ TEST_F(CdsTest, MapReserveFailsWithoutAllocatingIfTheSizeOverflows) {
 }
 
 TEST_F(CdsTest, MapCopiesTheKeysItIsGiven) {
-    names_t map = {};
+    names map = {};
     char buffer[16];
     std::memcpy(buffer, "first", sizeof "first");
     ASSERT_EQ(names_insert(&map, buffer, 1), CDS_STATUS_INSERTED);
@@ -215,7 +215,7 @@ TEST_F(CdsTest, MapCopiesTheKeysItIsGiven) {
 }
 
 TEST_F(CdsTest, MapThatTakesKeysOverOwnsThem) {
-    owned_t map = {};
+    owned map = {};
     char * label = cds_test_strdup("loop");
     ASSERT_NE(label, nullptr);
     ASSERT_EQ(owned_insert(&map, label, 1), CDS_STATUS_INSERTED); // the map owns the label now
@@ -245,7 +245,7 @@ TEST_F(CdsTest, MapThatTakesKeysOverOwnsThem) {
 }
 
 TEST_F(CdsTest, MapInsertOutOfMemoryLeavesTheMapAndTheCallerAlone) {
-    names_t map = {};
+    names map = {};
     cds_test_alloc_fail_after(0);
     EXPECT_EQ(names_insert(&map, "key", 1), CDS_STATUS_ERROR);
     EXPECT_EQ(names_get_or_insert(&map, "key"), nullptr);
@@ -257,7 +257,7 @@ TEST_F(CdsTest, MapInsertOutOfMemoryLeavesTheMapAndTheCallerAlone) {
 }
 
 TEST_F(CdsTest, MapKeyCloneFailureLeavesTheMapUsable) {
-    flaky_t map = {};
+    flaky map = {};
     for (uint32_t key = 0; key < 20; key++) {
         ASSERT_EQ(flaky_insert(&map, key, static_cast<int>(key)), CDS_STATUS_INSERTED);
     }
@@ -279,7 +279,7 @@ TEST_F(CdsTest, MapKeyCloneFailureLeavesTheMapUsable) {
 }
 
 TEST_F(CdsTest, MapKeysCanUseAnotherEquality) {
-    nocase_t map = {};
+    nocase map = {};
     ASSERT_EQ(nocase_insert(&map, "Alice", 1), CDS_STATUS_INSERTED);
     EXPECT_EQ(nocase_insert(&map, "ALICE", 2), CDS_STATUS_EXISTING);
     EXPECT_EQ(nocase_insert(&map, "bob", 3), CDS_STATUS_INSERTED);
@@ -291,7 +291,7 @@ TEST_F(CdsTest, MapKeysCanUseAnotherEquality) {
 }
 
 TEST_F(CdsTest, MapKeysCanBeBytewiseComparedStructs) {
-    point_set_t set = {};
+    point_set set = {};
     EXPECT_EQ(point_set_insert(&set, point{1, 2}, cds_unit{}), CDS_STATUS_INSERTED);
     EXPECT_EQ(point_set_insert(&set, point{1, 2}, cds_unit{}), CDS_STATUS_EXISTING);
     EXPECT_EQ(point_set_insert(&set, point{2, 1}, cds_unit{}), CDS_STATUS_INSERTED);
@@ -308,7 +308,7 @@ TEST_F(CdsTest, MapKeysCanBeBytewiseComparedStructs) {
 }
 
 TEST_F(CdsTest, MapWithLargeKeysAndValues) {
-    wide_map_t map = {};
+    wide_map map = {};
     for (uint64_t i = 0; i < 2000; i++) {
         wide_key key = {static_cast<uint32_t>(i), static_cast<uint32_t>(i * 7), i * 1000003u};
         big value = {};
@@ -330,10 +330,10 @@ TEST_F(CdsTest, MapWithLargeKeysAndValues) {
 }
 
 TEST_F(CdsTest, MapValuesCanBeContainers) {
-    refs_t map = {};
+    refs map = {};
     const char * labels[] = {"loop", "end", "start"};
     for (int i = 0; i < 30; i++) {
-        int_array_t * list = refs_get_or_insert(&map, labels[i % 3]);
+        int_array * list = refs_get_or_insert(&map, labels[i % 3]);
         ASSERT_NE(list, nullptr);
         ASSERT_TRUE(int_array_add(list, i)); // add straight into the value of the map
     }
@@ -348,9 +348,9 @@ TEST_F(CdsTest, MapValuesCanBeContainers) {
 }
 
 TEST_F(CdsTest, MapsCanBeNestedInMaps) {
-    outer_t map = {};
+    outer map = {};
     for (uint32_t group = 0; group < 20; group++) {
-        counter_t * inner = outer_get_or_insert(&map, group); // never initialised by hand
+        counter * inner = outer_get_or_insert(&map, group); // never initialised by hand
         ASSERT_NE(inner, nullptr);
         for (uint32_t key = 0; key < 100; key++) {
             uint32_t * count = counter_get_or_insert(inner, key);
@@ -368,11 +368,11 @@ TEST_F(CdsTest, MapsCanBeNestedInMaps) {
 }
 
 TEST_F(CdsTest, MapsOfSetsInsideArrays) {
-    graph_array_t graphs = {};
+    graph_array graphs = {};
     for (uint32_t g = 0; g < 4; g++) {
-        graph_t graph = {};
+        graph graph = {};
         for (uint32_t node = 0; node < 5; node++) {
-            point_set_t * set = graph_get_or_insert(&graph, node);
+            point_set * set = graph_get_or_insert(&graph, node);
             ASSERT_NE(set, nullptr);
             for (uint8_t i = 0; i <= node; i++) {
                 ASSERT_NE(point_set_insert(set, point{i, static_cast<uint8_t>(g)}, cds_unit{}), CDS_STATUS_ERROR);
@@ -387,7 +387,7 @@ TEST_F(CdsTest, MapsOfSetsInsideArrays) {
 }
 
 TEST_F(CdsTest, MapDropHooksRunExactlyOncePerEntry) {
-    tracked_map_t map = {};
+    tracked_map map = {};
     for (uint32_t key = 1; key <= 100; key++) {
         ASSERT_EQ(tracked_map_insert(&map, key, tracked{static_cast<int>(key)}), CDS_STATUS_INSERTED);
     }
@@ -411,12 +411,12 @@ TEST_F(CdsTest, MapDropHooksRunExactlyOncePerEntry) {
 
 TEST_F(CdsTest, MapOperationsSurviveEveryAllocationFailure) {
     ForEveryAllocationFailure([] {
-        refs_t map = {};
+        refs map = {};
         char key[16];
         for (int i = 0; i < 12; i++) {
             std::snprintf(key, sizeof key, "label%d", i % 5);
             size_t before = map.size;
-            int_array_t * list = refs_get_or_insert(&map, key);
+            int_array * list = refs_get_or_insert(&map, key);
             if (!list) {
                 EXPECT_EQ(map.size, before) << "a failed insert changed the map";
                 continue;
@@ -428,7 +428,7 @@ TEST_F(CdsTest, MapOperationsSurviveEveryAllocationFailure) {
         refs_clear(&map);
         refs_drop(&map);
 
-        names_t names = {};
+        names names = {};
         for (int i = 0; i < 40; i++) {
             std::snprintf(key, sizeof key, "name%d", i);
             size_t before = names.size;
@@ -440,7 +440,7 @@ TEST_F(CdsTest, MapOperationsSurviveEveryAllocationFailure) {
 }
 
 TEST_F(CdsTest, ForeachVisitsEveryEntryExactlyOnce) {
-    counter_t map = {};
+    counter map = {};
     EXPECT_EQ(counter_visit_each_key_once(&map, 4096), 0u);
     for (uint32_t key = 0; key < 1000; key++) {
         ASSERT_EQ(counter_insert(&map, key, 1), CDS_STATUS_INSERTED);

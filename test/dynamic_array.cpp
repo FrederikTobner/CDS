@@ -20,7 +20,7 @@
 #include "fixture.h"
 
 TEST_F(CdsTest, ArrayZeroInitialisedIsEmpty) {
-    int_array_t array = {};
+    int_array array = {};
     EXPECT_EQ(array.size, 0u);
     EXPECT_EQ(array.capacity, 0u);
     EXPECT_EQ(array.data, nullptr);
@@ -32,7 +32,7 @@ TEST_F(CdsTest, ArrayZeroInitialisedIsEmpty) {
 }
 
 TEST_F(CdsTest, ArrayAddGrowsAndKeepsTheElements) {
-    int_array_t array = {};
+    int_array array = {};
     for (int i = 0; i < 1000; i++) {
         ASSERT_TRUE(int_array_add(&array, i * 3));
     }
@@ -45,7 +45,7 @@ TEST_F(CdsTest, ArrayAddGrowsAndKeepsTheElements) {
 }
 
 TEST_F(CdsTest, ArrayAddReportsOutOfMemoryAndKeepsTheArray) {
-    int_array_t array = {};
+    int_array array = {};
     for (int i = 0; i < 4; i++) {
         ASSERT_TRUE(int_array_add(&array, i));
     }
@@ -63,7 +63,7 @@ TEST_F(CdsTest, ArrayAddReportsOutOfMemoryAndKeepsTheArray) {
 }
 
 TEST_F(CdsTest, ArrayReserveGrowsButNeverShrinks) {
-    int_array_t array = {};
+    int_array array = {};
     EXPECT_TRUE(int_array_reserve(&array, 0));
     EXPECT_EQ(array.data, nullptr);
     EXPECT_TRUE(int_array_reserve(&array, 100));
@@ -77,7 +77,7 @@ TEST_F(CdsTest, ArrayReserveGrowsButNeverShrinks) {
 }
 
 TEST_F(CdsTest, ArrayReserveFailsWithoutAllocatingIfTheSizeOverflows) {
-    int_array_t array = {};
+    int_array array = {};
     EXPECT_FALSE(int_array_reserve(&array, SIZE_MAX));
     EXPECT_FALSE(int_array_reserve(&array, SIZE_MAX / 2));
     EXPECT_FALSE(int_array_reserve(&array, SIZE_MAX / sizeof(int) + 1));
@@ -87,7 +87,7 @@ TEST_F(CdsTest, ArrayReserveFailsWithoutAllocatingIfTheSizeOverflows) {
 }
 
 TEST_F(CdsTest, ArrayReserveFailureKeepsTheArray) {
-    int_array_t array = {};
+    int_array array = {};
     ASSERT_TRUE(int_array_add(&array, 7));
     cds_test_alloc_fail_after(0);
     EXPECT_FALSE(int_array_reserve(&array, 1000));
@@ -99,7 +99,7 @@ TEST_F(CdsTest, ArrayReserveFailureKeepsTheArray) {
 }
 
 TEST_F(CdsTest, ArrayInsertAtTheBeginningMiddleAndEnd) {
-    int_array_t array = {};
+    int_array array = {};
     ASSERT_TRUE(int_array_insert(&array, 0, 2));  // 2
     ASSERT_TRUE(int_array_insert(&array, 0, 0));  // 0 2
     ASSERT_TRUE(int_array_insert(&array, 1, 1));  // 0 1 2
@@ -114,7 +114,7 @@ TEST_F(CdsTest, ArrayInsertAtTheBeginningMiddleAndEnd) {
 }
 
 TEST_F(CdsTest, ArrayInsertFailureKeepsTheArray) {
-    int_array_t array = {};
+    int_array array = {};
     for (int i = 0; i < 4; i++) {
         ASSERT_TRUE(int_array_add(&array, i));
     }
@@ -129,7 +129,7 @@ TEST_F(CdsTest, ArrayInsertFailureKeepsTheArray) {
 }
 
 TEST_F(CdsTest, ArrayRemoveKeepsTheOrderAndRunsTheDropHook) {
-    tracked_array_t array = {};
+    tracked_array array = {};
     for (int id = 1; id <= 5; id++) {
         ASSERT_TRUE(tracked_array_add(&array, tracked{id}));
     }
@@ -152,7 +152,7 @@ TEST_F(CdsTest, ArrayRemoveKeepsTheOrderAndRunsTheDropHook) {
 }
 
 TEST_F(CdsTest, ArraySwapRemoveMovesTheLastElementIntoTheGap) {
-    tracked_array_t array = {};
+    tracked_array array = {};
     for (int id = 1; id <= 4; id++) {
         ASSERT_TRUE(tracked_array_add(&array, tracked{id}));
     }
@@ -168,7 +168,7 @@ TEST_F(CdsTest, ArraySwapRemoveMovesTheLastElementIntoTheGap) {
 }
 
 TEST_F(CdsTest, ArrayPopReturnsTheElementWithoutDroppingIt) {
-    tracked_array_t array = {};
+    tracked_array array = {};
     ASSERT_TRUE(tracked_array_add(&array, tracked{1}));
     ASSERT_TRUE(tracked_array_add(&array, tracked{2}));
     tracked out = {0};
@@ -183,7 +183,7 @@ TEST_F(CdsTest, ArrayPopReturnsTheElementWithoutDroppingIt) {
 }
 
 TEST_F(CdsTest, ArrayClearRunsTheDropHooksAndKeepsTheStorage) {
-    tracked_array_t array = {};
+    tracked_array array = {};
     for (int id = 1; id <= 10; id++) {
         ASSERT_TRUE(tracked_array_add(&array, tracked{id}));
     }
@@ -199,7 +199,7 @@ TEST_F(CdsTest, ArrayClearRunsTheDropHooksAndKeepsTheStorage) {
 }
 
 TEST_F(CdsTest, ArrayDropReleasesEverythingAndTheArrayCanBeUsedAgain) {
-    string_array_t array = {};
+    string_array array = {};
     for (int i = 0; i < 50; i++) {
         char * text = cds_test_strdup("element");
         ASSERT_NE(text, nullptr);
@@ -218,7 +218,7 @@ TEST_F(CdsTest, ArrayDropReleasesEverythingAndTheArrayCanBeUsedAgain) {
 }
 
 TEST_F(CdsTest, ArrayShrinkToFit) {
-    int_array_t array = {};
+    int_array array = {};
     EXPECT_TRUE(int_array_shrink_to_fit(&array)); // nothing allocated
     for (int i = 0; i < 5; i++) {
         ASSERT_TRUE(int_array_add(&array, i));
@@ -238,7 +238,7 @@ TEST_F(CdsTest, ArrayShrinkToFit) {
 }
 
 TEST_F(CdsTest, ArrayShrinkToFitFailureKeepsTheArray) {
-    int_array_t array = {};
+    int_array array = {};
     for (int i = 0; i < 5; i++) {
         ASSERT_TRUE(int_array_add(&array, i));
     }
@@ -254,7 +254,7 @@ TEST_F(CdsTest, ArrayShrinkToFitFailureKeepsTheArray) {
 TEST_F(CdsTest, ArrayMovingElementsNeverTouchesTheMemoryBehindTheEnd) {
     // With the exact capacity there is no slack: reading or writing one element too many is an error that the
     // address sanitizer detects (the memmove count of remove, insert and swap_remove)
-    int_array_t array = {};
+    int_array array = {};
     for (int i = 0; i < 8; i++) {
         ASSERT_TRUE(int_array_add(&array, i));
     }
@@ -271,7 +271,7 @@ TEST_F(CdsTest, ArrayMovingElementsNeverTouchesTheMemoryBehindTheEnd) {
 }
 
 TEST_F(CdsTest, ArrayOfLargeElements) {
-    big_array_t array = {};
+    big_array array = {};
     for (uint64_t i = 0; i < 300; i++) {
         big element = {};
         element.weight = static_cast<double>(i) * 0.5;
@@ -293,9 +293,9 @@ TEST_F(CdsTest, ArrayOfLargeElements) {
 }
 
 TEST_F(CdsTest, ArraysCanBeNested) {
-    nested_array_t rows = {};
+    nested_array rows = {};
     for (int row = 0; row < 10; row++) {
-        int_array_t inner = {};
+        int_array inner = {};
         for (int i = 0; i <= row; i++) {
             ASSERT_TRUE(int_array_add(&inner, i));
         }
@@ -312,9 +312,9 @@ TEST_F(CdsTest, ArraysCanBeNested) {
 
 TEST_F(CdsTest, ArrayOperationsSurviveEveryAllocationFailure) {
     ForEveryAllocationFailure([] {
-        nested_array_t rows = {};
+        nested_array rows = {};
         for (int row = 0; row < 6; row++) {
-            int_array_t inner = {};
+            int_array inner = {};
             for (int i = 0; i < 10; i++) {
                 (void)int_array_add(&inner, i); // may fail, the inner array just stays shorter
             }
@@ -327,13 +327,13 @@ TEST_F(CdsTest, ArrayOperationsSurviveEveryAllocationFailure) {
         }
         (void)nested_array_shrink_to_fit(&rows);
         (void)nested_array_reserve(&rows, 64);
-        (void)nested_array_insert(&rows, 0, int_array_t{});
+        (void)nested_array_insert(&rows, 0, int_array{});
         nested_array_drop(&rows);
     });
 }
 
 TEST_F(CdsTest, ForeachVisitsTheElementsInOrderAndBreakWorks) {
-    int_array_t array = {};
+    int_array array = {};
     for (int i = 1; i <= 10; i++) {
         ASSERT_TRUE(int_array_add(&array, i));
     }

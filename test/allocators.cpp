@@ -22,9 +22,9 @@
 
 #define MODE_TRAITS(PFX, NAME, COUNTS_ALLOCATIONS, HAS_CALLOC, HAS_REALLOC) \
     struct NAME {                                                           \
-        using ints = PFX##_ints_t;                                          \
-        using words = PFX##_words_t;                                        \
-        using lists = PFX##_lists_t;                                        \
+        using ints = PFX##_ints;                                            \
+        using words = PFX##_words;                                          \
+        using lists = PFX##_lists;                                          \
         static constexpr bool countsAllocations = COUNTS_ALLOCATIONS;       \
         static constexpr bool usesCalloc = HAS_CALLOC;                      \
         static constexpr bool usesRealloc = HAS_REALLOC;                    \

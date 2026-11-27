@@ -36,7 +36,8 @@
  * releases what the element owns (CDS_NO_DROP if it owns nothing). The hook is a required parameter, so it can't be
  * forgotten.
  *
- * The generated type is NAME_t {data, size, capacity}. A zero initialised array (`NAME_t array = {0};`) is a valid
+ * The generated type is NAME {data, size, capacity}, it is named exactly like the name that is passed in (NAME_t if
+ * that is the name), and so is the prefix of the functions. A zero initialised array (`NAME array = {0};`) is a valid
  * empty array and needs no init call. All functions that can run out of memory report that and leave the array
  * unchanged.
  */
@@ -46,35 +47,35 @@
 
 #include "cds/common.h"
 
-/// Defines NAME_t
+/// Defines the type NAME
 #define CDS_DYNAMIC_ARRAY_TYPE(NAME, T) \
     typedef struct NAME {               \
         cds_hdr hdr;                    \
         T * data;                       \
         size_t size;                    \
         size_t capacity;                \
-    } NAME##_t;
+    } NAME;
 
 /// Declares the functions of the array
-#define CDS_DYNAMIC_ARRAY_PROTOTYPES(NAME, T)                    \
-    bool NAME##_add(NAME##_t * array, T value);                  \
-    bool NAME##_insert(NAME##_t * array, size_t index, T value); \
-    void NAME##_remove(NAME##_t * array, size_t index);          \
-    void NAME##_swap_remove(NAME##_t * array, size_t index);     \
-    void NAME##_pop(NAME##_t * array, T * out);                  \
-    bool NAME##_reserve(NAME##_t * array, size_t capacity);      \
-    bool NAME##_shrink_to_fit(NAME##_t * array);                 \
-    void NAME##_clear(NAME##_t * array);                         \
-    void NAME##_drop(NAME##_t * array);
+#define CDS_DYNAMIC_ARRAY_PROTOTYPES(NAME, T)                \
+    bool NAME##_add(NAME * array, T value);                  \
+    bool NAME##_insert(NAME * array, size_t index, T value); \
+    void NAME##_remove(NAME * array, size_t index);          \
+    void NAME##_swap_remove(NAME * array, size_t index);     \
+    void NAME##_pop(NAME * array, T * out);                  \
+    bool NAME##_reserve(NAME * array, size_t capacity);      \
+    bool NAME##_shrink_to_fit(NAME * array);                 \
+    void NAME##_clear(NAME * array);                         \
+    void NAME##_drop(NAME * array);
 
 #define CDS_DYNAMIC_ARRAY_DEFINE_(LINKAGE, NAME, T, ELEM_DROP)                                        \
-    LINKAGE void NAME##_clear(NAME##_t * array) {                                                     \
+    LINKAGE void NAME##_clear(NAME * array) {                                                         \
         for (size_t i = 0; i < array->size; i++) {                                                    \
             ELEM_DROP(&array->data[i]);                                                               \
         }                                                                                             \
         array->size = 0;                                                                              \
     }                                                                                                 \
-    LINKAGE void NAME##_drop(NAME##_t * array) {                                                      \
+    LINKAGE void NAME##_drop(NAME * array) {                                                          \
         NAME##_clear(array);                                                                          \
         if (array->data) {                                                                            \
             CDS_FREE(array->data);                                                                    \
@@ -83,14 +84,14 @@
         array->capacity = 0;                                                                          \
     }                                                                                                 \
     static void NAME##_drop_erased_(void * array) {                                                   \
-        NAME##_drop((NAME##_t *)array);                                                               \
+        NAME##_drop((NAME *)array);                                                                   \
     }                                                                                                 \
     static void * NAME##_next_(void const * self, void * current) {                                   \
-        NAME##_t const * array = (NAME##_t const *)self;                                              \
+        NAME const * array = (NAME const *)self;                                                      \
         T * next = current ? (T *)current + 1 : array->data;                                          \
         return (array->data && next < array->data + array->size) ? (void *)next : NULL;               \
     }                                                                                                 \
-    LINKAGE bool NAME##_reserve(NAME##_t * array, size_t capacity) {                                  \
+    LINKAGE bool NAME##_reserve(NAME * array, size_t capacity) {                                      \
         void * storage = array->data;                                                                 \
         if (!cds_grow_(&storage, &array->capacity, sizeof(T), capacity)) {                            \
             return false;                                                                             \
@@ -100,7 +101,7 @@
         array->hdr.next = NAME##_next_;                                                               \
         return true;                                                                                  \
     }                                                                                                 \
-    LINKAGE bool NAME##_shrink_to_fit(NAME##_t * array) {                                             \
+    LINKAGE bool NAME##_shrink_to_fit(NAME * array) {                                                 \
         void * storage = array->data;                                                                 \
         if (!cds_set_capacity_(&storage, &array->capacity, sizeof(T), array->size)) {                 \
             return false;                                                                             \
@@ -108,14 +109,14 @@
         array->data = (T *)storage;                                                                   \
         return true;                                                                                  \
     }                                                                                                 \
-    LINKAGE bool NAME##_add(NAME##_t * array, T value) {                                              \
+    LINKAGE bool NAME##_add(NAME * array, T value) {                                                  \
         if (!NAME##_reserve(array, array->size + 1)) {                                                \
             return false;                                                                             \
         }                                                                                             \
         array->data[array->size++] = value;                                                           \
         return true;                                                                                  \
     }                                                                                                 \
-    LINKAGE bool NAME##_insert(NAME##_t * array, size_t index, T value) {                             \
+    LINKAGE bool NAME##_insert(NAME * array, size_t index, T value) {                                 \
         assert(index <= array->size);                                                                 \
         if (!NAME##_reserve(array, array->size + 1)) {                                                \
             return false;                                                                             \
@@ -125,13 +126,13 @@
         array->size++;                                                                                \
         return true;                                                                                  \
     }                                                                                                 \
-    LINKAGE void NAME##_remove(NAME##_t * array, size_t index) {                                      \
+    LINKAGE void NAME##_remove(NAME * array, size_t index) {                                          \
         assert(index < array->size);                                                                  \
         ELEM_DROP(&array->data[index]);                                                               \
         memmove(&array->data[index], &array->data[index + 1], (array->size - index - 1) * sizeof(T)); \
         array->size--;                                                                                \
     }                                                                                                 \
-    LINKAGE void NAME##_swap_remove(NAME##_t * array, size_t index) {                                 \
+    LINKAGE void NAME##_swap_remove(NAME * array, size_t index) {                                     \
         assert(index < array->size);                                                                  \
         ELEM_DROP(&array->data[index]);                                                               \
         array->size--;                                                                                \
@@ -139,7 +140,7 @@
             array->data[index] = array->data[array->size];                                            \
         }                                                                                             \
     }                                                                                                 \
-    LINKAGE void NAME##_pop(NAME##_t * array, T * out) {                                              \
+    LINKAGE void NAME##_pop(NAME * array, T * out) {                                                  \
         assert(array->size > 0);                                                                      \
         array->size--;                                                                                \
         if (out) {                                                                                    \

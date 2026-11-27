@@ -25,7 +25,7 @@
 TEST_F(CdsTest, MapBehavesLikeAStdMapUnderRandomOperations) {
     std::mt19937 random(12345);
     std::map<uint32_t, uint32_t> model;
-    counter_t map = {};
+    counter map = {};
     const uint32_t keySpace = 3000;
     for (int step = 0; step < 300000; step++) {
         uint32_t key = static_cast<uint32_t>(random() % keySpace);
@@ -87,7 +87,7 @@ TEST_F(CdsTest, MapBehavesLikeAStdMapUnderRandomOperations) {
 TEST_F(CdsTest, ArrayBehavesLikeAStdVectorUnderRandomOperations) {
     std::mt19937 random(54321);
     std::vector<int> model;
-    int_array_t array = {};
+    int_array array = {};
     for (int step = 0; step < 100000; step++) {
         switch (random() % 6) {
         case 0:
