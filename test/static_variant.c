@@ -40,7 +40,7 @@ size_t static_variant_run(void) {
     }
     size_t distinct = 0;
     int most = 0;
-    FOREACH(word, &order) {
+    CDS_FOREACH(word, &order) {
         distinct++;
         int * count = word_count_find(&counts, *word);
         if (count && *count > most) {

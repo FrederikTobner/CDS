@@ -45,7 +45,7 @@ function spreads well. The memory is allocated when the first entry is added.
 
 ## Generic
 
-* `FOREACH(it, container)`: iterates over any container
+* `CDS_FOREACH(it, container)`: iterates over any container
 * `CDS_DROP(container)`: drops any container
 
 See [Usage](usage.md#iterating-and-dropping).

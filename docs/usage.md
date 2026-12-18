@@ -78,12 +78,12 @@ A hash map can also be used as a set: use `cds_unit` as the value type.
 
 ## Iterating and dropping
 
-* `FOREACH(it, container)`: `it` is a pointer to the element of an array, or to the entry (with `key` and `value`) of a
+* `CDS_FOREACH(it, container)`: `it` is a pointer to the element of an array, or to the entry (with `key` and `value`) of a
   hash map. `break` works.
 * `CDS_DROP(container)`: releases everything a container owns. The container is empty afterwards and can be used again.
 
 Both work with every container, because every container starts with the same small header, which the generated functions
 fill in. A container that never allocated is empty, iterating it does nothing and dropping it is fine.
 
-Adding or inserting elements while iterating is not allowed, it can move the elements. `FOREACH` needs `typeof`, see the
+Adding or inserting elements while iterating is not allowed, it can move the elements. `CDS_FOREACH` needs `typeof`, see the
 [requirements](../README.md#requirements).

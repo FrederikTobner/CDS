@@ -9,7 +9,7 @@ Everything is explicit: nothing is hashed, compared, copied or freed unless you 
 * Type safe
 * No hidden behavior: every hook is a required macro parameter, a forgotten one is a compile error and not a runtime error
 * A zero initialised container (`= {0}`) is a valid empty container
-* One `FOREACH` and one `CDS_DROP` that work on every container
+* One `CDS_FOREACH` and one `CDS_DROP` that work on every container
 * Support for custom allocators
 
 ## Table of contents
@@ -23,7 +23,7 @@ Everything is explicit: nothing is hashed, compared, copied or freed unless you 
 
 ## Requirements
 
-The containers work with every C99 compiler. `FOREACH` needs `typeof`, which is part of C23 and available as extension
+The containers work with every C99 compiler. `CDS_FOREACH` needs `typeof`, which is part of C23 and available as extension
 in older modes of the compilers:
 
 | Compiler | Version                                                  |
@@ -74,7 +74,7 @@ address_table_t labels = {0};                      /* no init function needed */
 address_table_t_insert(&labels, "start", 0x200);   /* the map keeps its own copy of the key */
 uint16_t * address = address_table_t_find(&labels, "start");
 
-FOREACH(entry, &labels) {
+CDS_FOREACH(entry, &labels) {
     printf("%s: %#x\n", entry->key, entry->value);
 }
 
@@ -88,7 +88,7 @@ CDS_DYNAMIC_ARRAY_STATIC(int_array_t, int, CDS_NO_DROP)  /* type and functions i
 
 int_array_t numbers = {0};
 if (!int_array_t_add(&numbers, 42)) { /* out of memory */ }
-FOREACH(number, &numbers) {
+CDS_FOREACH(number, &numbers) {
     printf("%d\n", *number);
 }
 CDS_DROP(&numbers);
@@ -100,7 +100,7 @@ The name that is passed to the macros is used as it is: it is the name of the ty
 
 | Guide                                                | Content                                                                         |
 |------------------------------------------------------|---------------------------------------------------------------------------------|
-| [Usage](docs/usage.md)                               | Header and source files, containers that are private to a file, nesting, `FOREACH` |
+| [Usage](docs/usage.md)                               | Header and source files, containers that are private to a file, nesting, `CDS_FOREACH` |
 | [Hooks](docs/hooks.md)                               | What every hook does, the ready-made hooks, writing your own                    |
 | [API reference](docs/api.md)                         | Every function of the dynamic array and the hash map                            |
 | [Custom allocator](docs/allocator.md)                | Replacing `malloc` and `free`                                                   |

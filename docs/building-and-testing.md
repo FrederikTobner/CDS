@@ -39,7 +39,7 @@ Code coverage is not measured: the code lives in macros, so line coverage does n
 
 ## Compiler notes
 
-* `FOREACH` needs `typeof`: GCC 13, Clang 18, or MSVC 19.39 (Visual Studio 2022 17.9) with `/std:clatest`, which the CMake
+* `CDS_FOREACH` needs `typeof`: GCC 13, Clang 18, or MSVC 19.39 (Visual Studio 2022 17.9) with `/std:clatest`, which the CMake
   target sets. Everything else works with C99.
 * With GCC older than 14 a hook with the wrong type is only a warning. Add `-Werror=incompatible-pointer-types` to your
   target to make it an error.

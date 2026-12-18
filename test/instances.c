@@ -110,10 +110,10 @@ CDS_HASH_MAP_FUNCTIONS(tracked_map, uint32_t, tracked, CDS_HASH_VALUE, CDS_EQ_VA
 CDS_HASH_MAP_FUNCTIONS(flaky, uint32_t, int, CDS_HASH_VALUE, CDS_EQ_VALUE, flaky_key_clone, CDS_NO_DROP, CDS_NO_DROP)
 CDS_HASH_MAP_FUNCTIONS(wide_map, wide_key, big, CDS_HASH_BYTES, CDS_EQ_BYTES, CDS_COPY, CDS_NO_DROP, CDS_NO_DROP)
 
-/* ---- operations that use FOREACH ---- */
+/* ---- operations that use CDS_FOREACH ---- */
 size_t int_array_sum(int_array const * array) {
     size_t sum = 0;
-    FOREACH(element, array) {
+    CDS_FOREACH(element, array) {
         sum += (size_t)*element;
     }
     return sum;
@@ -121,7 +121,7 @@ size_t int_array_sum(int_array const * array) {
 
 size_t int_array_count_until(int_array const * array, int stop) {
     size_t count = 0;
-    FOREACH(element, array) {
+    CDS_FOREACH(element, array) {
         count++;
         if (*element == stop) {
             break;
@@ -132,7 +132,7 @@ size_t int_array_count_until(int_array const * array, int stop) {
 
 size_t counter_sum_values(counter const * map) {
     size_t sum = 0;
-    FOREACH(entry, map) {
+    CDS_FOREACH(entry, map) {
         sum += entry->value;
     }
     return sum;
@@ -145,7 +145,7 @@ size_t counter_visit_each_key_once(counter const * map, uint32_t key_limit) {
         return 0;
     }
     size_t count = 0;
-    FOREACH(entry, map) {
+    CDS_FOREACH(entry, map) {
         if (entry->key >= key_limit || visited[entry->key]) {
             return 0;
         }
@@ -157,7 +157,7 @@ size_t counter_visit_each_key_once(counter const * map, uint32_t key_limit) {
 
 size_t counter_count_until_value(counter const * map, uint32_t value) {
     size_t count = 0;
-    FOREACH(entry, map) {
+    CDS_FOREACH(entry, map) {
         count++;
         if (entry->value == value) {
             break;
@@ -168,7 +168,7 @@ size_t counter_count_until_value(counter const * map, uint32_t value) {
 
 size_t counter_collect(counter const * map, uint32_t * keys, uint32_t * values, size_t capacity) {
     size_t count = 0;
-    FOREACH(entry, map) {
+    CDS_FOREACH(entry, map) {
         if (count < capacity) {
             keys[count] = entry->key;
             values[count] = entry->value;
@@ -180,8 +180,8 @@ size_t counter_collect(counter const * map, uint32_t * keys, uint32_t * values, 
 
 size_t refs_total_entries(refs const * map) {
     size_t total = 0;
-    FOREACH(entry, map) {
-        FOREACH(element, &entry->value) {
+    CDS_FOREACH(entry, map) {
+        CDS_FOREACH(element, &entry->value) {
             total += (size_t)*element;
         }
     }
@@ -190,7 +190,7 @@ size_t refs_total_entries(refs const * map) {
 
 size_t outer_total_values(outer const * map) {
     size_t total = 0;
-    FOREACH(entry, map) {
+    CDS_FOREACH(entry, map) {
         total += counter_sum_values(&entry->value);
     }
     return total;
@@ -198,8 +198,8 @@ size_t outer_total_values(outer const * map) {
 
 size_t graph_array_total_points(graph_array const * array) {
     size_t total = 0;
-    FOREACH(graph_item, array) {
-        FOREACH(node, graph_item) {
+    CDS_FOREACH(graph_item, array) {
+        CDS_FOREACH(node, graph_item) {
             total += node->value.size;
         }
     }

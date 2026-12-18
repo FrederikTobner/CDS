@@ -73,7 +73,7 @@ TEST_F(CdsTest, MapBehavesLikeAStdMapUnderRandomOperations) {
             model.clear();
         }
     }
-    // The content as seen by FOREACH is exactly the content of the model
+    // The content as seen by CDS_FOREACH is exactly the content of the model
     std::vector<uint32_t> keys(model.size() + 1), values(model.size() + 1);
     ASSERT_EQ(counter_collect(&map, keys.data(), values.data(), keys.size()), model.size());
     std::map<uint32_t, uint32_t> seen;
