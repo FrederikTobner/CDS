@@ -54,7 +54,10 @@
 
 #include "cds/common.h"
 
-/// Defines the types NAME_entry and NAME
+/// Defines the types NAME_entry (with the members `key` and `value`) and NAME
+/// @param NAME The name of the type, it is also the prefix of the functions
+/// @param K The type of the keys
+/// @param V The type of the values
 #define CDS_HASH_MAP_TYPE(NAME, K, V) \
     typedef struct NAME##_entry {     \
         K key;                        \
@@ -69,7 +72,32 @@
         size_t capacity;              \
     } NAME;
 
-/// Declares the functions of the map
+/**
+ * Declares the functions of the map
+ *
+ * Every function that can run out of memory reports that and leaves the map unchanged.
+ *
+ * - `V * NAME_find(NAME const * map, K key)`: Searches the value of the key. @n
+ *   Returns a pointer to the value, NULL if the key is not in the map.
+ * - `V * NAME_get_or_insert(NAME * map, K key)`: Searches the value of the key and adds an entry with a zero
+ *   initialised value if there is none. The map stores the key with the KEY_CLONE hook. @n
+ *   Returns a pointer to the value, NULL if the memory for the entry could not be allocated (or KEY_CLONE failed).
+ * - `cds_status_t NAME_insert(NAME * map, K key, V value)`: Adds an entry. @n
+ *   Returns CDS_STATUS_INSERTED, the value now belongs to the map. CDS_STATUS_EXISTING if the key is already in the
+ *   map, nothing was changed and the value stays with the caller. CDS_STATUS_ERROR if the memory could not be
+ *   allocated.
+ * - `bool NAME_remove(NAME * map, K key)`: Removes the entry and drops its key and value. @n
+ *   Returns true if the key was in the map.
+ * - `bool NAME_reserve(NAME * map, size_t entries)`: Makes room for the entries, so adding them does not allocate. @n
+ *   Returns false if the memory could not be allocated.
+ * - `void NAME_clear(NAME * map)`: Drops all keys and values but keeps the memory.
+ * - `void NAME_drop(NAME * map)`: Drops all keys and values and frees the memory. The map is empty afterwards and can
+ *   be used again.
+ *
+ * @param NAME The name that was passed to CDS_HASH_MAP_TYPE
+ * @param K The type of the keys
+ * @param V The type of the values
+ */
 #define CDS_HASH_MAP_PROTOTYPES(NAME, K, V)                 \
     V * NAME##_find(NAME const * map, K key);               \
     V * NAME##_get_or_insert(NAME * map, K key);            \
@@ -79,6 +107,7 @@
     void NAME##_clear(NAME * map);                          \
     void NAME##_drop(NAME * map);
 
+/// Implementation of CDS_HASH_MAP_FUNCTIONS and CDS_HASH_MAP_STATIC, LINKAGE is the linkage of the functions
 #define CDS_HASH_MAP_DEFINE_(LINKAGE, NAME, K, V, HASH, EQ, KEY_CLONE, KEY_DROP, VAL_DROP)                         \
     static void NAME##_drop_entries_(NAME * map) {                                                                 \
         for (size_t i = 0; i < map->capacity; i++) {                                                               \
@@ -243,10 +272,28 @@
     }
 
 /// Defines the functions (external linkage), expand it in exactly one .c file
+/// @param NAME The name that was passed to CDS_HASH_MAP_TYPE
+/// @param K The type of the keys
+/// @param V The type of the values
+/// @param HASH Hook `size_t HASH(K const * key)` that hashes a key
+/// @param EQ Hook `bool EQ(K const * a, K const * b)` that compares two keys
+/// @param KEY_CLONE Hook `bool KEY_CLONE(K const * source, K * destination)` that stores a key in the map, it returns
+/// false if that fails. CDS_COPY keeps the key as it is
+/// @param KEY_DROP Hook `void KEY_DROP(K * key)` that releases a key, CDS_NO_DROP if it owns nothing
+/// @param VAL_DROP Hook `void VAL_DROP(V * value)` that releases a value, CDS_NO_DROP if it owns nothing
 #define CDS_HASH_MAP_FUNCTIONS(NAME, K, V, HASH, EQ, KEY_CLONE, KEY_DROP, VAL_DROP) \
     CDS_HASH_MAP_DEFINE_(, NAME, K, V, HASH, EQ, KEY_CLONE, KEY_DROP, VAL_DROP)
 
 /// Defines the type and the functions (internal linkage) in one place, for a map that is private to one .c file
+/// @param NAME The name of the type, it is also the prefix of the functions
+/// @param K The type of the keys
+/// @param V The type of the values
+/// @param HASH Hook `size_t HASH(K const * key)` that hashes a key
+/// @param EQ Hook `bool EQ(K const * a, K const * b)` that compares two keys
+/// @param KEY_CLONE Hook `bool KEY_CLONE(K const * source, K * destination)` that stores a key in the map, it returns
+/// false if that fails. CDS_COPY keeps the key as it is
+/// @param KEY_DROP Hook `void KEY_DROP(K * key)` that releases a key, CDS_NO_DROP if it owns nothing
+/// @param VAL_DROP Hook `void VAL_DROP(V * value)` that releases a value, CDS_NO_DROP if it owns nothing
 #define CDS_HASH_MAP_STATIC(NAME, K, V, HASH, EQ, KEY_CLONE, KEY_DROP, VAL_DROP) \
     CDS_HASH_MAP_TYPE(NAME, K, V)                                                \
     CDS_HASH_MAP_DEFINE_(CDS_MAYBE_UNUSED static inline, NAME, K, V, HASH, EQ, KEY_CLONE, KEY_DROP, VAL_DROP)

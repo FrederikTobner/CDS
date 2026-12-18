@@ -47,7 +47,9 @@
 
 #include "cds/common.h"
 
-/// Defines the type NAME
+/// Defines the type NAME, which has the members `data`, `size` and `capacity`
+/// @param NAME The name of the type, it is also the prefix of the functions
+/// @param T The type of the elements
 #define CDS_DYNAMIC_ARRAY_TYPE(NAME, T) \
     typedef struct NAME {               \
         cds_hdr hdr;                    \
@@ -56,7 +58,34 @@
         size_t capacity;                \
     } NAME;
 
-/// Declares the functions of the array
+/**
+ * Declares the functions of the array
+ *
+ * Every function that can run out of memory reports that and leaves the array unchanged. The functions that take an
+ * index assert that the index is valid.
+ *
+ * - `bool NAME_add(NAME * array, T value)`: Appends the value. @n
+ *   Returns false if the memory for it could not be allocated.
+ * - `bool NAME_insert(NAME * array, size_t index, T value)`: Inserts the value at the index (`index <= size`) and moves
+ *   the following elements. @n
+ *   Returns false if the memory for it could not be allocated.
+ * - `void NAME_remove(NAME * array, size_t index)`: Drops the element at the index and moves the following elements, so
+ *   the order is kept.
+ * - `void NAME_swap_remove(NAME * array, size_t index)`: Drops the element at the index and moves the last element into
+ *   the gap. It is O(1), but the order changes.
+ * - `void NAME_pop(NAME * array, T * out)`: Removes the last element (the array must not be empty). It is handed over
+ *   to `out`, or dropped if `out` is NULL.
+ * - `bool NAME_reserve(NAME * array, size_t capacity)`: Makes room for `capacity` elements in total. @n
+ *   Returns false if the memory could not be allocated.
+ * - `bool NAME_shrink_to_fit(NAME * array)`: Releases the capacity that is not used. @n
+ *   Returns false if the memory could not be reallocated, the array is unchanged then.
+ * - `void NAME_clear(NAME * array)`: Drops the elements but keeps the memory.
+ * - `void NAME_drop(NAME * array)`: Drops the elements and frees the memory. The array is empty afterwards and can be
+ *   used again.
+ *
+ * @param NAME The name that was passed to CDS_DYNAMIC_ARRAY_TYPE
+ * @param T The type of the elements
+ */
 #define CDS_DYNAMIC_ARRAY_PROTOTYPES(NAME, T)                \
     bool NAME##_add(NAME * array, T value);                  \
     bool NAME##_insert(NAME * array, size_t index, T value); \
@@ -68,6 +97,7 @@
     void NAME##_clear(NAME * array);                         \
     void NAME##_drop(NAME * array);
 
+/// Implementation of CDS_DYNAMIC_ARRAY_FUNCTIONS and CDS_DYNAMIC_ARRAY_STATIC, LINKAGE is the linkage of the functions
 #define CDS_DYNAMIC_ARRAY_DEFINE_(LINKAGE, NAME, T, ELEM_DROP)                                        \
     LINKAGE void NAME##_clear(NAME * array) {                                                         \
         for (size_t i = 0; i < array->size; i++) {                                                    \
@@ -151,9 +181,17 @@
     }
 
 /// Defines the functions (external linkage), expand it in exactly one .c file
+/// @param NAME The name that was passed to CDS_DYNAMIC_ARRAY_TYPE
+/// @param T The type of the elements
+/// @param ELEM_DROP Hook `void ELEM_DROP(T * element)` that releases what an element owns, CDS_NO_DROP if it owns
+/// nothing
 #define CDS_DYNAMIC_ARRAY_FUNCTIONS(NAME, T, ELEM_DROP) CDS_DYNAMIC_ARRAY_DEFINE_(, NAME, T, ELEM_DROP)
 
 /// Defines the type and the functions (internal linkage) in one place, for an array that is private to one .c file
+/// @param NAME The name of the type, it is also the prefix of the functions
+/// @param T The type of the elements
+/// @param ELEM_DROP Hook `void ELEM_DROP(T * element)` that releases what an element owns, CDS_NO_DROP if it owns
+/// nothing
 #define CDS_DYNAMIC_ARRAY_STATIC(NAME, T, ELEM_DROP) \
     CDS_DYNAMIC_ARRAY_TYPE(NAME, T)                  \
     CDS_DYNAMIC_ARRAY_DEFINE_(CDS_MAYBE_UNUSED static inline, NAME, T, ELEM_DROP)

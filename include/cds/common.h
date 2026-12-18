@@ -54,6 +54,7 @@
 #endif
 
 /// Returned by searches that find nothing
+/// The value can't be a valid index, because a container can't hold SIZE_MAX elements
 #define CDS_NOT_FOUND SIZE_MAX
 
 /// Result of an operation that may add an entry to a container
@@ -65,9 +66,9 @@ typedef enum {
 
 /// States of the slots of the open addressing table of a hash map
 enum {
-    CDS_SLOT_EMPTY = 0,
-    CDS_SLOT_FULL = 1,
-    CDS_SLOT_DELETED = 2
+    CDS_SLOT_EMPTY = 0,  ///< Never used, ends a probe sequence
+    CDS_SLOT_FULL = 1,   ///< Holds an entry
+    CDS_SLOT_DELETED = 2 ///< Held an entry that was removed (a tombstone), a probe sequence continues over it
 };
 
 /// Marks the functions of a static instantiation as possibly unused (a .c file does not have to use every operation)
@@ -87,15 +88,24 @@ enum {
 /// First member of every container. The generated functions fill it in when the container first allocates, which is
 /// what lets foreach and cds_drop work on every container without knowing its type, and lets containers nest.
 typedef struct cds_hdr {
+    /// Releases everything the container owns, NULL as long as the container never allocated
     void (*drop)(void * self);
-    void * (*next)(void const * self, void * current); ///< NULL as current gives the first element, NULL is the end
+    /// NULL as current gives the first element, NULL is the end
+    void * (*next)(void const * self, void * current);
 } cds_hdr;
 
+/// Steps to the next element of a container (the implementation of foreach)
+/// @param header The header of the container
+/// @param self The container
+/// @param current The element that was visited last, NULL to start with the first one
+/// @return The element after current, NULL if there is none (or the container never allocated)
 static inline void * cds_next_(cds_hdr const * header, void const * self, void * current) {
     return header->next ? header->next(self, current) : NULL;
 }
 
 /// Releases everything the container owns. The container is empty afterwards and can be used again
+/// Works with every container, a zero initialised container that never allocated is fine as well
+/// @param container Pointer to the container
 #define cds_drop(container)                     \
     do {                                        \
         if ((container)->hdr.drop) {            \
@@ -113,22 +123,29 @@ static inline void * cds_next_(cds_hdr const * header, void const * self, void *
 #endif
 
 #ifdef CDS_TYPEOF
-/// Iterates over any container: `it` points to an element of a dynamic array, and to an entry of a hash map. 
+/// Iterates over any container: `it` points to an element of a dynamic array, and to an entry of a hash map.
 /// Break works, the container must not be changed (apart from the elements) while it is iterated.
+/// @param it Name of the pointer that is declared for the loop
+/// @param container Pointer to the container
 #define foreach(it, container)                                                                        \
     for (CDS_TYPEOF((container)->data[0]) * it = cds_next_(&(container)->hdr, (container), NULL); it; \
          it = cds_next_(&(container)->hdr, (container), it))
 #endif // CDS_TYPEOF
 
-/// Hook parameter of the generator macros for elements that own nothing
+/// Hook parameter of the generator macros for elements, keys and values that own nothing
+/// @param pointer Pointer to the element that is dropped (ignored)
 #define CDS_NO_DROP(pointer)          ((void)(pointer))
 
 /// Hook parameter of the generator macros for keys that are stored as they are (a shallow copy)
+/// What the key owns is handed over to the container, so it has to be allocated with the allocator of CDS
+/// @param source Pointer to the key that is stored
+/// @param destination Pointer to the key in the container
+/// @return Always true, copying can't fail
 #define CDS_COPY(source, destination) (*(destination) = *(source), true)
 
 /// Mixes the bits of a hash value (the finalizer of MurmurHash3)
 /// The hash map then applies it to every hash
-/// @param hash The hash value where the bits are mixed 
+/// @param hash The hash value where the bits are mixed
 /// @return The mixed bits of the hash value
 static inline size_t cds_hash_mix(size_t hash) {
     uint64_t h = (uint64_t)hash;
@@ -191,7 +208,7 @@ static inline void * cds_resize_(void * pointer, size_t old_size, size_t new_siz
 
 /// Sets the capacity of an array storage, false if that fails or the size overflows (the storage is untouched then)
 /// @param data Pointer to Pointer of the old data structure where the capacity is set
-/// @param capacity Pointer to the amount of memory that the data structure will be set to 
+/// @param capacity Pointer to the amount of memory that the data structure will be set to
 /// @param element_size The size of an individual element in the data structure
 /// @param new_capacity The new capacity (amount of elements) in the data structure
 /// @return true if the new capacity was set, false if it failed
@@ -217,9 +234,9 @@ static inline bool cds_set_capacity_(void ** data, size_t * capacity, size_t ele
 }
 
 /// Makes room for at least `wanted` elements, the capacity doubles (it starts with 4)
-/// @param data Pointer to pointer to the data where the capacity should be doubled 
+/// @param data Pointer to pointer to the data where the capacity should be doubled
 /// @param capacity The current capacity of the data structure (amount of elements it can store)
-/// @param element_size The size each element occupies in memeory individually 
+/// @param element_size The size each element occupies in memeory individually
 /// @param wanted The desired capacity (amount of elements that can be stored)
 /// @return true if the container has grown successfully, false if not
 static inline bool cds_grow_(void ** data, size_t * capacity, size_t element_size, size_t wanted) {

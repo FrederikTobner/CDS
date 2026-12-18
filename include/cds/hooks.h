@@ -25,7 +25,7 @@
 
 /// 32 bit FNV-1a of a block of memory
 /// @param data Pointer to the data where the hash calculated
-/// @param size The size of the data the pointer points to in byte 
+/// @param size The size of the data the pointer points to in byte
 /// @return The calculated hash value
 static inline size_t cds_fnv1a(void const * data, size_t size) {
     uint32_t hash = UINT32_C(0x811c9dc5);
@@ -37,29 +37,46 @@ static inline size_t cds_fnv1a(void const * data, size_t size) {
     return hash;
 }
 
-/// Hash and equality of keys that are a single number or pointer, compared by value. A key of another type does not
-/// compile
+/// Hash of a key that is a single number or pointer, compared by value. A key of another type does not compile
+/// @param key Pointer to the key
+/// @return The value of the key as hash
 #define CDS_HASH_VALUE(key) ((size_t)(uintptr_t)(*(key)))
+
+/// Equality of keys that are a single number or pointer, compared by value. A key of another type does not compile
+/// @param a Pointer to the first key
+/// @param b Pointer to the second key
+/// @return true if the keys are equal
 #define CDS_EQ_VALUE(a, b)  (*(a) == *(b))
 
-/// Hash and equality of keys by their bytes. Only correct for keys without padding, floating point members and pointers
-/// to content: the bytes have to describe the value completely
+/// Hash of a key by its bytes. Only correct for keys without padding, floating point members and pointers to content:
+/// the bytes have to describe the value completely
+/// @param key Pointer to the key
+/// @return The hash of the bytes of the key
 #define CDS_HASH_BYTES(key) cds_fnv1a((key), sizeof *(key))
+
+/// Equality of keys by their bytes, with the same restrictions as CDS_HASH_BYTES
+/// @param a Pointer to the first key
+/// @param b Pointer to the second key
+/// @return true if all bytes of the keys are equal
 #define CDS_EQ_BYTES(a, b)  (memcmp((a), (b), sizeof *(a)) == 0)
 
-/// Hooks for NUL terminated strings (char const *) that are compared by content
-/// @param key The char pointer where the hash value is calculated for
-/// @return The generated hash Value
+/// Hash of a NUL terminated string (char const *), the string is hashed by its content
+/// @param key Pointer to the string
+/// @return The hash of the string
 static inline size_t cds_cstr_hash(char const * const * key) {
     return cds_fnv1a(*key, strlen(*key));
 }
 
+/// Equality of two NUL terminated strings (char const *), they are compared by content
+/// @param a Pointer to the first string
+/// @param b Pointer to the second string
+/// @return true if the strings have the same content
 static inline bool cds_cstr_eq(char const * const * a, char const * const * b) {
     return strcmp(*a, *b) == 0;
 }
 
 /// Copies the string with CDS_MALLOC, false if that fails. The copy belongs to the container, cds_cstr_drop releases it
-/// @param source The char pointer that is cloned 
+/// @param source The char pointer that is cloned
 /// @param destination Pointer to a char pointer where the copy will be stored
 /// @return true on success, false on failure
 static inline bool cds_cstr_clone(char const * const * source, char const ** destination) {
@@ -87,7 +104,7 @@ static inline void cds_cstr_drop(char const ** string) {
     *string = NULL;
 }
 
-/// Value type of a set: a hash map that only has keys
+/// Value type of a set: a hash map that only has keys. It is not used for anything
 typedef struct {
     char unused;
 } cds_unit;
