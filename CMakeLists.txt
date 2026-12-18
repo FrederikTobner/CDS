@@ -33,7 +33,7 @@ include(GNUInstallDirs)
 # Generate compile_commands file
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON CACHE BOOL "Generate compile_commands.json" FORCE)
 # The library is header only: all it provides are the include directory and the language level. Everything works with C99,
-# only foreach needs typeof (C23, or the GNU extension of GCC and Clang), which MSVC offers with /std:clatest
+# only FOREACH needs typeof (C23, or the GNU extension of GCC and Clang), which MSVC offers with /std:clatest
 add_library(cds INTERFACE)
 add_library(cds::cds ALIAS cds)
 target_include_directories(cds INTERFACE

@@ -71,19 +71,19 @@ CDS_HASH_MAP_STATIC(groups_t, char const *, ints_t,
 groups_t groups = {0};
 ints_t * list = groups_t_get_or_insert(&groups, "evens");
 if (list) ints_t_add(list, 2);
-cds_drop(&groups);                      /* drops the keys and every list */
+CDS_DROP(&groups);                      /* drops the keys and every list */
 ```
 
 A hash map can also be used as a set: use `cds_unit` as the value type.
 
 ## Iterating and dropping
 
-* `foreach (it, container)`: `it` is a pointer to the element of an array, or to the entry (with `key` and `value`) of a
+* `FOREACH(it, container)`: `it` is a pointer to the element of an array, or to the entry (with `key` and `value`) of a
   hash map. `break` works.
-* `cds_drop(container)`: releases everything a container owns. The container is empty afterwards and can be used again.
+* `CDS_DROP(container)`: releases everything a container owns. The container is empty afterwards and can be used again.
 
 Both work with every container, because every container starts with the same small header, which the generated functions
 fill in. A container that never allocated is empty, iterating it does nothing and dropping it is fine.
 
-Adding or inserting elements while iterating is not allowed, it can move the elements. `foreach` needs `typeof`, see the
+Adding or inserting elements while iterating is not allowed, it can move the elements. `FOREACH` needs `typeof`, see the
 [requirements](../README.md#requirements).

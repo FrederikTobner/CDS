@@ -15,7 +15,7 @@
 
 /**
  * @file common.h
- * @brief Definitions shared by all CDS containers: allocator configuration, status codes, generic foreach and drop
+ * @brief Definitions shared by all CDS containers: allocator configuration, status codes, generic FOREACH and drop
  *
  * The allocator can be replaced by defining the hooks before the first CDS header is included (in the .c file that
  * expands the FUNCTIONS macros, that is the only place where the containers allocate):
@@ -86,7 +86,7 @@ enum {
 #endif
 
 /// First member of every container. The generated functions fill it in when the container first allocates, which is
-/// what lets foreach and cds_drop work on every container without knowing its type, and lets containers nest.
+/// what lets FOREACH and CDS_DROP work on every container without knowing its type, and lets containers nest.
 typedef struct cds_hdr {
     /// Releases everything the container owns, NULL as long as the container never allocated
     void (*drop)(void * self);
@@ -94,7 +94,7 @@ typedef struct cds_hdr {
     void * (*next)(void const * self, void * current);
 } cds_hdr;
 
-/// Steps to the next element of a container (the implementation of foreach)
+/// Steps to the next element of a container (the implementation of FOREACH)
 /// @param header The header of the container
 /// @param self The container
 /// @param current The element that was visited last, NULL to start with the first one
@@ -106,14 +106,14 @@ static inline void * cds_next_(cds_hdr const * header, void const * self, void *
 /// Releases everything the container owns. The container is empty afterwards and can be used again
 /// Works with every container, a zero initialised container that never allocated is fine as well
 /// @param container Pointer to the container
-#define cds_drop(container)                     \
+#define CDS_DROP(container)                     \
     do {                                        \
         if ((container)->hdr.drop) {            \
             (container)->hdr.drop((container)); \
         }                                       \
     } while (0)
 
-/// foreach needs typeof (C23, or the GNU extension of GCC and Clang). Everything else of CDS works with C99
+/// FOREACH needs typeof (C23, or the GNU extension of GCC and Clang). Everything else of CDS works with C99
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L
 #define CDS_TYPEOF(expression) typeof(expression)
 #elif defined(__GNUC__) || defined(__clang__)
@@ -127,7 +127,7 @@ static inline void * cds_next_(cds_hdr const * header, void const * self, void *
 /// Break works, the container must not be changed (apart from the elements) while it is iterated.
 /// @param it Name of the pointer that is declared for the loop
 /// @param container Pointer to the container
-#define foreach(it, container)                                                                        \
+#define FOREACH(it, container)                                                                        \
     for (CDS_TYPEOF((container)->data[0]) * it = cds_next_(&(container)->hdr, (container), NULL); it; \
          it = cds_next_(&(container)->hdr, (container), it))
 #endif // CDS_TYPEOF

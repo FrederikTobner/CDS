@@ -26,6 +26,6 @@ int cds_c99_check(void) {
     lookup map = {0};
     numbers * list = lookup_get_or_insert(&map, "key");
     int result = list && numbers_add(list, 42) ? list->data[0] : -1;
-    cds_drop(&map);
+    CDS_DROP(&map);
     return result;
 }

@@ -37,7 +37,7 @@ TEST_F(CdsTest, MapZeroInitialisedIsEmpty) {
     counter_clear(&map);
     EXPECT_TRUE(counter_reserve(&map, 0));
     counter_drop(&map);
-    cds_drop(&map);
+    CDS_DROP(&map);
     EXPECT_EQ(cds_test_alloc_calls(), 0u);
 }
 
@@ -362,7 +362,7 @@ TEST_F(CdsTest, MapsCanBeNestedInMaps) {
     EXPECT_EQ(*counter_find(outer_find(&map, 7), 42), 7u);
     EXPECT_EQ(outer_total_values(&map), 100u * 190u);
     outer_remove(&map, 3);
-    cds_drop(&map); // generic: every inner map is dropped too
+    CDS_DROP(&map); // generic: every inner map is dropped too
     EXPECT_EQ(cds_test_alloc_live(), 0u);
 }
 

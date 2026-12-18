@@ -26,7 +26,7 @@ TEST_F(CdsTest, ArrayZeroInitialisedIsEmpty) {
     EXPECT_EQ(int_array_sum(&array), 0u);
     int_array_clear(&array);
     int_array_drop(&array);
-    cds_drop(&array);
+    CDS_DROP(&array);
     EXPECT_EQ(cds_test_alloc_calls(), 0u);
 }
 
@@ -305,7 +305,7 @@ TEST_F(CdsTest, ArraysCanBeNested) {
     EXPECT_EQ(rows.data[3].size, 5u);
     nested_array_pop(&rows, nullptr);
     EXPECT_EQ(rows.size, 8u);
-    cds_drop(&rows); // generic drop of the outer array drops every inner array
+    CDS_DROP(&rows); // generic drop of the outer array drops every inner array
     EXPECT_EQ(cds_test_alloc_live(), 0u);
 }
 

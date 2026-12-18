@@ -97,7 +97,7 @@ extern size_t cds_test_key_drop_count;
 extern size_t cds_test_key_clone_count;
 extern int cds_test_clone_fail; /* the clone hook of the flaky map fails while this is set */
 
-/* Operations that need foreach, which can't be used from C++ */
+/* Operations that need FOREACH, which can't be used from C++ */
 size_t int_array_sum(int_array const * array);
 size_t int_array_count_until(int_array const * array, int stop);
 size_t counter_sum_values(counter const * map);

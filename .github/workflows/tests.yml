@@ -56,7 +56,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The typeof operator (needed by foreach) is part of C23 and needs a recent compiler: GCC 13, Clang 18, MSVC 19.39
+      # The typeof operator (needed by FOREACH) is part of C23 and needs a recent compiler: GCC 13, Clang 18, MSVC 19.39
       - name: Show the compiler
         if: matrix.cc
         run: ${{ matrix.cc }} --version

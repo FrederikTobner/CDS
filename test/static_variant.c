@@ -40,7 +40,7 @@ size_t static_variant_run(void) {
     }
     size_t distinct = 0;
     int most = 0;
-    foreach (word, &order) {
+    FOREACH(word, &order) {
         distinct++;
         int * count = word_count_find(&counts, *word);
         if (count && *count > most) {
@@ -51,8 +51,8 @@ size_t static_variant_run(void) {
     if (!small_ints_t_add(&small, 7) || small.size != 1 || small.data[0] != 7) {
         distinct = 0;
     }
-    cds_drop(&small);
-    cds_drop(&order);
-    cds_drop(&counts);
+    CDS_DROP(&small);
+    CDS_DROP(&order);
+    CDS_DROP(&counts);
     return distinct * 1000 + (size_t)most;
 }
