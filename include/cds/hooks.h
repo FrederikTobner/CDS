@@ -24,6 +24,9 @@
 #include "cds/common.h"
 
 /// 32 bit FNV-1a of a block of memory
+/// @param data Pointer to the data where the hash calculated
+/// @param size The size of the data the pointer points to in byte 
+/// @return The calculated hash value
 static inline size_t cds_fnv1a(void const * data, size_t size) {
     uint32_t hash = UINT32_C(0x811c9dc5);
     unsigned char const * bytes = (unsigned char const *)data;
@@ -45,6 +48,8 @@ static inline size_t cds_fnv1a(void const * data, size_t size) {
 #define CDS_EQ_BYTES(a, b)  (memcmp((a), (b), sizeof *(a)) == 0)
 
 /// Hooks for NUL terminated strings (char const *) that are compared by content
+/// @param key The char pointer where the hash value is calculated for
+/// @return The generated hash Value
 static inline size_t cds_cstr_hash(char const * const * key) {
     return cds_fnv1a(*key, strlen(*key));
 }
@@ -54,6 +59,9 @@ static inline bool cds_cstr_eq(char const * const * a, char const * const * b) {
 }
 
 /// Copies the string with CDS_MALLOC, false if that fails. The copy belongs to the container, cds_cstr_drop releases it
+/// @param source The char pointer that is cloned 
+/// @param destination Pointer to a char pointer where the copy will be stored
+/// @return true on success, false on failure
 static inline bool cds_cstr_clone(char const * const * source, char const ** destination) {
     size_t size = strlen(*source) + 1;
     char * copy = (char *)CDS_MALLOC(size);
@@ -66,6 +74,7 @@ static inline bool cds_cstr_clone(char const * const * source, char const ** des
 }
 
 /// Releases a string that is owned by a container (it has to come from CDS_MALLOC) and clears the pointer
+/// @param string Pointer to the char pointer that is dropped
 static inline void cds_cstr_drop(char const ** string) {
     /* The string was allocated by the container (or handed over to it), so it is fine to release it. The union avoids a
      * cast that drops const */

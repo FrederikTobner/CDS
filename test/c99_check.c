@@ -13,7 +13,7 @@
  * License for more details.                                                *
  ****************************************************************************/
 
-/* Compiled as strict C99 (-std=c99 -Wpedantic): the containers must not need anything newer than that */
+// Compiled as strict C99 (-std=c99 -Wpedantic): the containers must compile with the C99 standard
 #include "cds/cds.h"
 
 CDS_DYNAMIC_ARRAY_STATIC(numbers, int, CDS_NO_DROP)

@@ -79,7 +79,7 @@ if (CDS_ENABLE_SANITIZERS)
             target_link_options(${target} PRIVATE ${CDS_SANITIZER_FLAGS})
         endforeach ()
     else ()
-        message(FATAL_ERROR "CDS_ENABLE_SANITIZERS needs GCC or Clang")
+        message(FATAL_ERROR "CDS_ENABLE_SANITIZERS can only be enabled when using either GCC or Clang")
     endif ()
 endif ()
 

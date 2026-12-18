@@ -113,19 +113,23 @@ static inline void * cds_next_(cds_hdr const * header, void const * self, void *
 #endif
 
 #ifdef CDS_TYPEOF
-/// Iterates over any container: `it` points to an element of a dynamic array, and to an entry of a hash map. Break
-/// works, the container must not be changed (apart from the elements) while it is iterated.
+/// Iterates over any container: `it` points to an element of a dynamic array, and to an entry of a hash map. 
+/// Break works, the container must not be changed (apart from the elements) while it is iterated.
 #define foreach(it, container)                                                                        \
     for (CDS_TYPEOF((container)->data[0]) * it = cds_next_(&(container)->hdr, (container), NULL); it; \
          it = cds_next_(&(container)->hdr, (container), it))
-#endif
+#endif // CDS_TYPEOF
 
 /// Hook parameter of the generator macros for elements that own nothing
 #define CDS_NO_DROP(pointer)          ((void)(pointer))
+
 /// Hook parameter of the generator macros for keys that are stored as they are (a shallow copy)
 #define CDS_COPY(source, destination) (*(destination) = *(source), true)
 
-/// Mixes the bits of a hash value (the finalizer of MurmurHash3), the hash map applies it to every hash
+/// Mixes the bits of a hash value (the finalizer of MurmurHash3)
+/// The hash map then applies it to every hash
+/// @param hash The hash value where the bits are mixed 
+/// @return The mixed bits of the hash value
 static inline size_t cds_hash_mix(size_t hash) {
     uint64_t h = (uint64_t)hash;
     h ^= h >> 33;
@@ -137,6 +141,9 @@ static inline size_t cds_hash_mix(size_t hash) {
 }
 
 /// Allocates zeroed memory, NULL if that fails or the size overflows
+/// @param count The amount of types to allocate
+/// @param size The size of the type in byte
+/// @return A pointer to the allocated memory or NULL if something went wrong
 static inline void * cds_calloc_(size_t count, size_t size) {
 #ifdef CDS_CALLOC
     return CDS_CALLOC(count, size);
@@ -153,11 +160,18 @@ static inline void * cds_calloc_(size_t count, size_t size) {
 }
 
 /// Allocates memory for an array, NULL if that fails or the size overflows
+/// @param count The amount of elements to allocate
+/// @param element_size The size of an individual element in byte
+/// @return A void pointer to the allocated memory
 static inline void * cds_alloc_array_(size_t count, size_t element_size) {
     return (SIZE_MAX / element_size >= count) ? CDS_MALLOC(count * element_size) : NULL;
 }
 
 /// Changes the size of a memory block, NULL if that fails (the block is untouched then)
+/// @param pointer A pointer to the old block
+/// @param old_size The size in bytes of the old block
+/// @param new_size The new size of the memory block after resizing
+/// @return A void pointer to the resized memory block
 static inline void * cds_resize_(void * pointer, size_t old_size, size_t new_size) {
 #ifdef CDS_REALLOC
     (void)old_size;
@@ -176,6 +190,11 @@ static inline void * cds_resize_(void * pointer, size_t old_size, size_t new_siz
 }
 
 /// Sets the capacity of an array storage, false if that fails or the size overflows (the storage is untouched then)
+/// @param data Pointer to Pointer of the old data structure where the capacity is set
+/// @param capacity Pointer to the amount of memory that the data structure will be set to 
+/// @param element_size The size of an individual element in the data structure
+/// @param new_capacity The new capacity (amount of elements) in the data structure
+/// @return true if the new capacity was set, false if it failed
 static inline bool cds_set_capacity_(void ** data, size_t * capacity, size_t element_size, size_t new_capacity) {
     if (new_capacity == 0) {
         if (*data) {
@@ -198,6 +217,11 @@ static inline bool cds_set_capacity_(void ** data, size_t * capacity, size_t ele
 }
 
 /// Makes room for at least `wanted` elements, the capacity doubles (it starts with 4)
+/// @param data Pointer to pointer to the data where the capacity should be doubled 
+/// @param capacity The current capacity of the data structure (amount of elements it can store)
+/// @param element_size The size each element occupies in memeory individually 
+/// @param wanted The desired capacity (amount of elements that can be stored)
+/// @return true if the container has grown successfully, false if not
 static inline bool cds_grow_(void ** data, size_t * capacity, size_t element_size, size_t wanted) {
     if (wanted <= *capacity) {
         return true;

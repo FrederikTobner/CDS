@@ -1,21 +1,22 @@
 # CDS - C data structures
 
-A small library of generic containers for C: a **dynamic array** and a **hash map**. The containers are generated from
-macros, so they are type safe and have no overhead from `void *` or function pointers. Everything is explicit: nothing is
-hashed, compared, copied or freed unless you name the function that does it.
+A small library of generic containers for C.
+Currently provides a **dynamic array** and a **hash map**. 
+The containers are generated from macros, so they are type safe and have no overhead from `void *` or function pointers. 
+Everything is explicit: nothing is hashed, compared, copied or freed unless you name the function that does it.
 
-* Header only, GPL-3.0
-* Type safe: `int_array_t_add(&array, "text")` does not compile
+* Header only library
+* Type safe
 * No hidden behavior: every hook is a required macro parameter, a forgotten one is a compile error and not a runtime error
-* A zero initialised container (`= {0}`) is a valid empty container, there are no init functions
+* A zero initialised container (`= {0}`) is a valid empty container
 * One `foreach` and one `cds_drop` that work on every container
-* Custom allocators, with only two functions required
+* Support for custom allocators
 
 ## Requirements
 
-|                          | Needed for            | Version                                                     |
-|--------------------------|-----------------------|-------------------------------------------------------------|
-| C99                      | the containers        | any compiler                                                |
+|                          | Needed for               | Version                                                                    |
+|--------------------------|--------------------------|----------------------------------------------------------------------------|
+| C99                      | the containers           | any compiler                                                               |
 | `typeof` (C23 or GNU)    | `foreach` and `cds_drop` | GCC 13, Clang 18, MSVC 19.39 (Visual Studio 2022 17.9) with `/std:clatest` |
 
 Apart from `foreach` everything works with C99. MSVC is supported with its newest C mode (`/std:clatest`, which the CMake
@@ -23,8 +24,8 @@ target sets), the MSVC build is checked by the CI.
 
 ## Usage
 
-Like the generators in CHIP-8 there are three macros per container. The type and the prototypes go into a header, the
-functions are generated in exactly one `.c` file.
+Like the generators in CHIP-8 there are three macros per container. 
+The type and the prototypes go into a header, the functions are generated in exactly one `.c` file.
 
 ```c
 /* address_table.h */
@@ -99,20 +100,20 @@ cds_drop(&groups);                      /* drops the keys and every list */
 
 Every hook is a parameter of `FUNCTIONS` / `STATIC`. The array has `ELEM_DROP`, the map has the other five.
 
-| Hook                          | Signature                                  | Purpose                                                              |
-|-------------------------------|--------------------------------------------|----------------------------------------------------------------------|
-| `HASH`                        | `size_t HASH(K const * key)`               | hash of a key. The map mixes the bits of every hash                  |
-| `EQ`                          | `bool EQ(K const * a, K const * b)`        | equality of two keys                                                 |
+| Hook                          | Signature                                  | Purpose                                                                      |
+|-------------------------------|--------------------------------------------|------------------------------------------------------------------------------|
+| `HASH`                        | `size_t HASH(K const * key)`               | hash of a key. The map mixes the bits of every hash                          |
+| `EQ`                          | `bool EQ(K const * a, K const * b)`        | equality of two keys                                                         |
 | `KEY_CLONE`                   | `bool KEY_CLONE(K const * src, K * dst)`   | stores a key in the map, `false` if that fails. `CDS_COPY` keeps it as it is |
-| `KEY_DROP`                    | `void KEY_DROP(K * key)`                   | releases the key of a removed entry. `CDS_NO_DROP` does nothing      |
-| `VAL_DROP` / `ELEM_DROP`      | `void DROP(T * value)`                     | releases what a value / element owns. `CDS_NO_DROP` does nothing     |
+| `KEY_DROP`                    | `void KEY_DROP(K * key)`                   | releases the key of a removed entry. `CDS_NO_DROP` does nothing              |
+| `VAL_DROP` / `ELEM_DROP`      | `void DROP(T * value)`                     | releases what a value / element owns. `CDS_NO_DROP` does nothing             |
 
 Ready-made hooks are in `cds/hooks.h`, and they are used by naming them:
 
 | Hook                               | For                                                                     |
 |------------------------------------|-------------------------------------------------------------------------|
 | `CDS_HASH_VALUE`, `CDS_EQ_VALUE`   | keys that are one number or pointer, compared by value                  |
-| `CDS_HASH_BYTES`, `CDS_EQ_BYTES`   | structs without padding, floats or pointers that point to the content  |
+| `CDS_HASH_BYTES`, `CDS_EQ_BYTES`   | structs without padding, floats or pointers that point to the content   |
 | `cds_cstr_hash/eq/clone/drop`      | `char const *` keys, the map owns a copy of the string                  |
 | `cds_fnv1a(data, size)`            | 32 bit FNV-1a, to write your own hash                                   |
 | `cds_unit`                         | the value of a set (`CDS_HASH_MAP_*(set, K, cds_unit, ...)`)            |
@@ -137,15 +138,15 @@ Ready-made hooks are in `cds/hooks.h`, and they are used by naming them:
 
 ### Hash map `NAME { data, size, capacity, ... }`, entries `NAME_entry { key, value }`
 
-| Function                                   | Description                                                               |
-|--------------------------------------------|---------------------------------------------------------------------------|
-| `V * NAME_find(m, key)`                    | the value or `NULL`                                                       |
-| `V * NAME_get_or_insert(m, key)`           | the value, a new one is zero initialised. `NULL` if out of memory         |
+| Function                                   | Description                                                                                |
+|--------------------------------------------|--------------------------------------------------------------------------------------------|
+| `V * NAME_find(m, key)`                    | the value or `NULL`                                                                        |
+| `V * NAME_get_or_insert(m, key)`           | the value, a new one is zero initialised. `NULL` if out of memory                          |
 | `cds_status_t NAME_insert(m, key, value)`  | `CDS_INSERTED`, `CDS_EXISTING` (nothing changed, the value is not consumed) or `CDS_ERROR` |
-| `bool NAME_remove(m, key)`                 | `true` if the key was found                                               |
-| `bool NAME_reserve(m, entries)`            | makes room for the entries without rehashing                              |
-| `void NAME_clear(m)`                       | drops the entries, keeps the memory                                       |
-| `void NAME_drop(m)`                        | drops the entries and frees the memory                                    |
+| `bool NAME_remove(m, key)`                 | `true` if the key was found                                                                |
+| `bool NAME_reserve(m, entries)`            | makes room for the entries without rehashing                                               |
+| `void NAME_clear(m)`                       | drops the entries, keeps the memory                                                        |
+| `void NAME_drop(m)`                        | drops the entries and frees the memory                                                     |
 
 The map uses open addressing with linear probing, a power of two capacity and tombstones. Inserting into a map or an array
 while iterating it with `foreach` is not allowed, it can move the elements.

@@ -19,3 +19,6 @@ cmake-build-*/
 .cache/
 .vscode/
 .idea/
+
+# Compile commands
+compile_commands.json
