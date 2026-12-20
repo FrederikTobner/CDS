@@ -102,7 +102,7 @@ CDS_HASH_MAP_FUNCTIONS(nocase, char const *, int, nocase_hash, nocase_eq, cds_cs
 CDS_HASH_MAP_FUNCTIONS(refs, char const *, int_array, cds_cstr_hash, cds_cstr_eq, cds_cstr_clone, cds_cstr_drop,
                        int_array_drop)
 CDS_HASH_MAP_FUNCTIONS(outer, uint32_t, counter, CDS_HASH_VALUE, CDS_EQ_VALUE, CDS_COPY, CDS_NO_DROP, counter_drop)
-CDS_HASH_MAP_FUNCTIONS(point_set, point, cds_unit, CDS_HASH_BYTES, CDS_EQ_BYTES, CDS_COPY, CDS_NO_DROP, CDS_NO_DROP)
+CDS_HASH_MAP_FUNCTIONS(point_set, point, cds_unit_t, CDS_HASH_BYTES, CDS_EQ_BYTES, CDS_COPY, CDS_NO_DROP, CDS_NO_DROP)
 CDS_HASH_MAP_FUNCTIONS(graph, uint32_t, point_set, CDS_HASH_VALUE, CDS_EQ_VALUE, CDS_COPY, CDS_NO_DROP, point_set_drop)
 CDS_DYNAMIC_ARRAY_FUNCTIONS(graph_array, graph, graph_drop)
 CDS_HASH_MAP_FUNCTIONS(tracked_map, uint32_t, tracked, CDS_HASH_VALUE, CDS_EQ_VALUE, tracked_key_clone,

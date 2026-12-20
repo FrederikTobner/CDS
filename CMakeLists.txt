@@ -30,17 +30,24 @@ option(CDS_ENABLE_SANITIZERS "Build the tests with the address (and leak) saniti
 option(CDS_INSTALL "Generate the install rules" ${CDS_IS_TOP_LEVEL})
 
 include(GNUInstallDirs)
-# Generate compile_commands file
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON CACHE BOOL "Generate compile_commands.json" FORCE)
+# Generate compile_commands file, only for CDS itself: a project that uses CDS decides that on its own
+if (CDS_IS_TOP_LEVEL)
+    set(CMAKE_EXPORT_COMPILE_COMMANDS ON CACHE BOOL "Generate compile_commands.json" FORCE)
+endif ()
+
+# cds.h carries the version, it is generated from the version of the project
+configure_file(include/cds/cds.h.in ${CMAKE_CURRENT_BINARY_DIR}/include/cds/cds.h @ONLY)
 # The library is header only: all it provides are the include directory and the language level. Everything works with C99,
 # only CDS_FOREACH needs typeof (C23, or the GNU extension of GCC and Clang), which MSVC offers with /std:clatest
 add_library(cds INTERFACE)
 add_library(cds::cds ALIAS cds)
 target_include_directories(cds INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 if (MSVC)
-    target_compile_options(cds INTERFACE /std:clatest)
+    # Only for C files, a project that uses CDS can have C++ files as well
+    target_compile_options(cds INTERFACE $<$<COMPILE_LANGUAGE:C>:/std:clatest>)
 else ()
     target_compile_features(cds INTERFACE c_std_99)
 endif ()
@@ -55,7 +62,8 @@ endif ()
 if (CDS_INSTALL)
     include(CMakePackageConfigHelpers)
 
-    install(DIRECTORY include/cds DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+    install(DIRECTORY include/cds DESTINATION ${CMAKE_INSTALL_INCLUDEDIR} PATTERN "*.in" EXCLUDE)
+    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/include/cds/cds.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/cds)
     install(TARGETS cds EXPORT cdsTargets)
     install(EXPORT cdsTargets
         FILE cdsTargets.cmake
@@ -66,7 +74,8 @@ if (CDS_INSTALL)
         INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/cds)
     write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/cdsConfigVersion.cmake
         VERSION ${PROJECT_VERSION}
-        COMPATIBILITY SameMajorVersion
+        # Before 1.0 a new minor version may change the API
+        COMPATIBILITY SameMinorVersion
         ARCH_INDEPENDENT)
     install(FILES ${CMAKE_CURRENT_BINARY_DIR}/cdsConfig.cmake ${CMAKE_CURRENT_BINARY_DIR}/cdsConfigVersion.cmake
         DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/cds)

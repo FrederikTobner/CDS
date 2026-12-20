@@ -43,4 +43,4 @@ Code coverage is not measured: the code lives in macros, so line coverage does n
   target sets. Everything else works with C99.
 * With GCC older than 14 a hook with the wrong type is only a warning. Add `-Werror=incompatible-pointer-types` to your
   target to make it an error.
-* The CI builds with GCC, Clang (with and without the sanitizers), and MSVC, on Linux, macOS and Windows.
+* The CI builds with GCC (with and without the sanitizers) and Clang on Linux, Clang on macOS and MSVC on Windows.

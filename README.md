@@ -19,6 +19,7 @@ Everything is explicit: nothing is hashed, compared, copied or freed unless you 
 - [Quick start](#quick-start)
 - [Documentation](#documentation)
 - [Building and testing](#building-and-testing)
+- [Changelog](#changelog)
 - [License](#license)
 
 ## Requirements
@@ -34,7 +35,7 @@ in older modes of the compilers:
 
 ## Installation
 
-CDS is header only, so you can also just copy `include/cds` into your project. With CMake:
+CDS is header only. The easiest way to use it is CMake, which also generates `cds/cds.h` with the version:
 
 ```cmake
 include(FetchContent)
@@ -46,7 +47,7 @@ target_link_libraries(my_target PRIVATE cds::cds)
 
 ## Quick start
 
-Like the generators in CHIP-8 there are three macros per container.
+There are three macros per container.
 The type and the prototypes go into a header, the functions are generated in exactly one `.c` file:
 
 ```c
@@ -115,6 +116,10 @@ ctest --preset debug
 ```
 
 More about the presets and the tests is in [Building and testing](docs/building-and-testing.md).
+
+## Changelog
+
+The changes of every version are listed in the [changelog](CHANGELOG.md).
 
 ## License
 

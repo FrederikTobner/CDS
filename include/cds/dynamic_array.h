@@ -52,7 +52,7 @@
 /// @param T The type of the elements
 #define CDS_DYNAMIC_ARRAY_TYPE(NAME, T) \
     typedef struct NAME {               \
-        cds_hdr hdr;                    \
+        cds_hdr_t hdr;                  \
         T * data;                       \
         size_t size;                    \
         size_t capacity;                \

@@ -33,11 +33,14 @@ map unchanged.
 |--------------------------------------|---------------------------------------------------------------------------------------------------|
 | `V * NAME_find(m, key)`              | the value or `NULL`                                                                               |
 | `V * NAME_get_or_insert(m, key)`     | the value, a new one is zero initialised. `NULL` if out of memory                                 |
-| `cds_status_t NAME_insert(m, key, value)` | `CDS_STATUS_INSERTED`, `CDS_STATUS_EXISTING` (nothing changed, the value is not consumed) or `CDS_STATUS_ERROR` |
+| `cds_status_t NAME_insert(m, key, value)` | `CDS_STATUS_INSERTED`, `CDS_STATUS_EXISTING` (nothing changed, the value is not consumed) or `CDS_STATUS_ERROR` (negative) |
 | `bool NAME_remove(m, key)`           | `true` if the key was found                                                                       |
 | `bool NAME_reserve(m, entries)`      | makes room for the entries without rehashing                                                      |
 | `void NAME_clear(m)`                 | drops the entries, keeps the memory                                                               |
 | `void NAME_drop(m)`                  | drops the entries and frees the memory                                                            |
+
+`CDS_STATUS_ERROR` is the only negative status, so `if (NAME_insert(m, key, value) < 0)` checks for an error. Don't
+test the status like a bool: `CDS_STATUS_EXISTING` is 0 and `CDS_STATUS_ERROR` is non-zero.
 
 The map uses open addressing with linear probing, a power of two capacity (at least 8), a load factor of at most 3/4 and
 tombstones for removed entries. The hash of every key is mixed (the finalizer of MurmurHash3), so even a weak hash

@@ -53,11 +53,12 @@
 #define CDS_REALLOC(pointer, size) realloc(pointer, size)
 #endif
 
-/// Returned by searches that find nothing
+/// Internal: returned by the slot search of the hash map when it finds nothing
 /// The value can't be a valid index, because a container can't hold SIZE_MAX elements
-#define CDS_NOT_FOUND SIZE_MAX
+#define CDS_NOT_FOUND_ SIZE_MAX
 
 /// Result of an operation that may add an entry to a container
+/// Only CDS_STATUS_ERROR is negative, so `status < 0` checks for an error (like the -1 of POSIX functions)
 typedef enum {
     CDS_STATUS_ERROR = -1,   ///< Out of memory (or a failing key clone), the container is unchanged
     CDS_STATUS_EXISTING = 0, ///< An entry for the key is already present, nothing was added or consumed
@@ -66,9 +67,9 @@ typedef enum {
 
 /// States of the slots of the open addressing table of a hash map
 enum {
-    CDS_SLOT_EMPTY = 0,  ///< Never used, ends a probe sequence
-    CDS_SLOT_FULL = 1,   ///< Holds an entry
-    CDS_SLOT_DELETED = 2 ///< Held an entry that was removed (a tombstone), a probe sequence continues over it
+    CDS_SLOT_EMPTY_ = 0,  ///< Never used, ends a probe sequence
+    CDS_SLOT_FULL_ = 1,   ///< Holds an entry
+    CDS_SLOT_DELETED_ = 2 ///< Held an entry that was removed (a tombstone), a probe sequence continues over it
 };
 
 /// Marks the functions of a static instantiation as possibly unused (a .c file does not have to use every operation)
@@ -87,19 +88,19 @@ enum {
 
 /// First member of every container. The generated functions fill it in when the container first allocates, which is
 /// what lets CDS_FOREACH and CDS_DROP work on every container without knowing its type, and lets containers nest.
-typedef struct cds_hdr {
+typedef struct cds_hdr_t {
     /// Releases everything the container owns, NULL as long as the container never allocated
     void (*drop)(void * self);
     /// NULL as current gives the first element, NULL is the end
     void * (*next)(void const * self, void * current);
-} cds_hdr;
+} cds_hdr_t;
 
 /// Steps to the next element of a container (the implementation of CDS_FOREACH)
 /// @param header The header of the container
 /// @param self The container
 /// @param current The element that was visited last, NULL to start with the first one
 /// @return The element after current, NULL if there is none (or the container never allocated)
-static inline void * cds_next_(cds_hdr const * header, void const * self, void * current) {
+static inline void * cds_next_(cds_hdr_t const * header, void const * self, void * current) {
     return header->next ? header->next(self, current) : NULL;
 }
 
