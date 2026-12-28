@@ -291,15 +291,15 @@ TEST_F(CdsTest, MapKeysCanUseAnotherEquality) {
 
 TEST_F(CdsTest, MapKeysCanBeBytewiseComparedStructs) {
     point_set set = {};
-    EXPECT_EQ(point_set_insert(&set, point{1, 2}, cds_unit{}), CDS_STATUS_INSERTED);
-    EXPECT_EQ(point_set_insert(&set, point{1, 2}, cds_unit{}), CDS_STATUS_EXISTING);
-    EXPECT_EQ(point_set_insert(&set, point{2, 1}, cds_unit{}), CDS_STATUS_INSERTED);
+    EXPECT_EQ(point_set_insert(&set, point{1, 2}, cds_unit_t{}), CDS_STATUS_INSERTED);
+    EXPECT_EQ(point_set_insert(&set, point{1, 2}, cds_unit_t{}), CDS_STATUS_EXISTING);
+    EXPECT_EQ(point_set_insert(&set, point{2, 1}, cds_unit_t{}), CDS_STATUS_INSERTED);
     EXPECT_EQ(set.size, 2u);
     EXPECT_NE(point_set_find(&set, point{2, 1}), nullptr);
     EXPECT_EQ(point_set_find(&set, point{9, 9}), nullptr);
     for (int x = 0; x < 100; x++) {
         for (int y = 0; y < 50; y++) {
-            point_set_insert(&set, point{static_cast<uint8_t>(x), static_cast<uint8_t>(y)}, cds_unit{});
+            point_set_insert(&set, point{static_cast<uint8_t>(x), static_cast<uint8_t>(y)}, cds_unit_t{});
         }
     }
     EXPECT_EQ(set.size, 5000u) << "(1,2) and (2,1) are inside the range that is inserted afterwards";
@@ -374,7 +374,7 @@ TEST_F(CdsTest, MapsOfSetsInsideArrays) {
             point_set * set = graph_get_or_insert(&graph, node);
             ASSERT_NE(set, nullptr);
             for (uint8_t i = 0; i <= node; i++) {
-                ASSERT_NE(point_set_insert(set, point{i, static_cast<uint8_t>(g)}, cds_unit{}), CDS_STATUS_ERROR);
+                ASSERT_NE(point_set_insert(set, point{i, static_cast<uint8_t>(g)}, cds_unit_t{}), CDS_STATUS_ERROR);
             }
         }
         ASSERT_TRUE(graph_array_add(&graphs, graph));

@@ -50,6 +50,8 @@ add_executable(cds_tests
     stress.cpp)
 target_link_libraries(cds_tests PRIVATE cds_test_instances GTest::gtest_main)
 target_compile_features(cds_tests PRIVATE cxx_std_17)
+# The version macros of cds.h have to match the version of the project
+target_compile_definitions(cds_tests PRIVATE CDS_TEST_PROJECT_VERSION="${PROJECT_VERSION}")
 
 if (MSVC)
     # C4505: the static variant does not use all of its operations
@@ -65,7 +67,7 @@ else ()
 
     # Apart from CDS_FOREACH everything is C99: the headers must compile as strict C99 (this is only compiled, never run)
     add_library(cds_c99_check OBJECT c99_check.c)
-    target_include_directories(cds_c99_check PRIVATE ${PROJECT_SOURCE_DIR}/include)
+    target_include_directories(cds_c99_check PRIVATE ${PROJECT_SOURCE_DIR}/include ${PROJECT_BINARY_DIR}/include)
     set_target_properties(cds_c99_check PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
     target_compile_options(cds_c99_check PRIVATE -Wall -Wextra -Wpedantic -Werror -Wconversion -Wshadow)
     add_dependencies(cds_tests cds_c99_check)

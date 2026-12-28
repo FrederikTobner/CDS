@@ -16,6 +16,7 @@
 #include <bitset>
 #include <cstdint>
 #include <cstring>
+#include <string>
 #include <unordered_set>
 
 #include <gtest/gtest.h>
@@ -95,4 +96,12 @@ TEST(HooksTest, StringCloneCopiesAndDropReleasesAndClearsThePointer) {
     EXPECT_STREQ(copy, "hello");
     cds_cstr_drop(&copy);
     EXPECT_EQ(copy, nullptr);
+}
+
+TEST(VersionTest, MacrosMatchTheVersionOfTheProject) {
+    EXPECT_STREQ(CDS_VERSION_STRING, CDS_TEST_PROJECT_VERSION);
+    std::string const expected = std::to_string(CDS_VERSION_MAJOR) + "." + std::to_string(CDS_VERSION_MINOR) + "." +
+                                 std::to_string(CDS_VERSION_PATCH);
+    EXPECT_EQ(expected, CDS_VERSION_STRING);
+    EXPECT_EQ(CDS_VERSION, CDS_VERSION_MAJOR * 10000 + CDS_VERSION_MINOR * 100 + CDS_VERSION_PATCH);
 }

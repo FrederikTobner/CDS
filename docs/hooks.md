@@ -31,7 +31,7 @@ They are in `cds/hooks.h`:
 | `CDS_HASH_BYTES`, `CDS_EQ_BYTES` | structs without padding, floats or pointers that point to the content  |
 | `cds_cstr_hash/eq/clone/drop`    | `char const *` keys, the map owns a copy of the string                 |
 | `cds_fnv1a(data, size)`          | 32 bit FNV-1a, to write your own hash                                  |
-| `cds_unit`                       | the value of a set                                                     |
+| `cds_unit_t`                       | the value of a set                                                     |
 | `CDS_NO_DROP`                    | nothing to release                                                     |
 | `CDS_COPY`                       | the key is stored as it is (a shallow copy)                            |
 
@@ -41,7 +41,7 @@ CDS_HASH_MAP_STATIC(counter_t, uint32_t, int, CDS_HASH_VALUE, CDS_EQ_VALUE, CDS_
 
 /* a struct as key: every byte of it is part of the key, so it must not have padding */
 typedef struct { uint8_t x, y; } point_t;
-CDS_HASH_MAP_STATIC(point_set_t, point_t, cds_unit, CDS_HASH_BYTES, CDS_EQ_BYTES, CDS_COPY, CDS_NO_DROP, CDS_NO_DROP)
+CDS_HASH_MAP_STATIC(point_set_t, point_t, cds_unit_t, CDS_HASH_BYTES, CDS_EQ_BYTES, CDS_COPY, CDS_NO_DROP, CDS_NO_DROP)
 ```
 
 ## Writing your own
@@ -58,7 +58,13 @@ static size_t nocase_hash(char const * const * key) {
 }
 
 static bool nocase_eq(char const * const * a, char const * const * b) {
-    return strcasecmp(*a, *b) == 0;
+    char const * x = *a;
+    char const * y = *b;
+    while (*x && tolower((unsigned char)*x) == tolower((unsigned char)*y)) {
+        x++;
+        y++;
+    }
+    return tolower((unsigned char)*x) == tolower((unsigned char)*y);
 }
 
 CDS_HASH_MAP_STATIC(nocase_t, char const *, int, nocase_hash, nocase_eq, cds_cstr_clone, cds_cstr_drop, CDS_NO_DROP)

@@ -107,6 +107,6 @@ static inline void cds_cstr_drop(char const ** string) {
 /// Value type of a set: a hash map that only has keys. It is not used for anything
 typedef struct {
     char unused;
-} cds_unit;
+} cds_unit_t;
 
 #endif

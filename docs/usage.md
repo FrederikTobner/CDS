@@ -8,7 +8,7 @@
 
 ## Header and source file
 
-Like the table generators of CHIP-8 there are three macros per container:
+There are three macros per container:
 
 | Macro                                                           | Goes into          | Generates                                |
 |-----------------------------------------------------------------|--------------------|------------------------------------------|
@@ -74,7 +74,7 @@ if (list) ints_t_add(list, 2);
 CDS_DROP(&groups);                      /* drops the keys and every list */
 ```
 
-A hash map can also be used as a set: use `cds_unit` as the value type.
+A hash map can also be used as a set: use `cds_unit_t` as the value type.
 
 ## Iterating and dropping
 
@@ -84,6 +84,9 @@ A hash map can also be used as a set: use `cds_unit` as the value type.
 
 Both work with every container, because every container starts with the same small header, which the generated functions
 fill in. A container that never allocated is empty, iterating it does nothing and dropping it is fine.
+
+Both are macros that evaluate `container` more than once, so pass a plain pointer (`&labels`, `map`) and no expression
+with side effects (`next_map()`, `maps++`).
 
 Adding or inserting elements while iterating is not allowed, it can move the elements. `CDS_FOREACH` needs `typeof`, see the
 [requirements](../README.md#requirements).
